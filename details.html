@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SquadGames — Game Details & JSON Builder</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #101726;
+      --panel-2: #162033;
+      --border: #24324d;
+      --text: #e6edf7;
+      --muted: #8fa3bf;
+      --cyan: #00e5ff;
+      --emerald: #10b981;
+      --violet: #a855f7;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(0, 229, 255, 0.07), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.06), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+    }
+
+    .brand span.accent {
+      color: var(--cyan);
+    }
+
+    .badge-pill {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #fff;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid,
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .media-row {
+      display: grid;
+      grid-template-columns: 1fr 76px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .thumb-box {
+      width: 76px;
+      height: 48px;
+      border-radius: 7px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .dynamic-row {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .dynamic-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #041018;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #041810;
+    }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .preview-banner {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .preview-cover {
+      width: 96px;
+      height: 128px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #0b101b;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .tag {
+      font-size: 0.73rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tag.cyan {
+      color: var(--cyan);
+      border-color: rgba(0, 229, 255, 0.3);
+      background: rgba(0, 229, 255, 0.08);
+    }
+
+    .tag.emerald {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .preview-shots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preview-shots img {
+      width: 100%;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+
+    .specs-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 0.8rem;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      margin-top: 6px;
+    }
+
+    .link-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .link-pill {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 7px;
+      text-decoration: none;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .link-pill.direct {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .link-pill.torrent {
+      border-color: rgba(168, 85, 247, 0.45);
+      color: #d8b4fe;
+    }
+
+    pre.json-out {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      color: #a5f3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      max-height: 440px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .status-msg {
+      font-size: 0.8rem;
+      margin-top: 8px;
+      min-height: 18px;
+      color: var(--cyan);
+    }
+
+    .collection-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span>SQUAD<span class="accent">GAMES</span></span>
+        <span class="badge-pill">DETAILS & JSON BUILDER</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-ghost btn-sm" id="loadSampleBtn">Load Sample</button>
+        <button type="button" class="btn-ghost btn-sm" id="clearFormBtn">Reset Form</button>
+        <button type="button" class="btn-emerald btn-sm" id="downloadJsonBtn">Download JSON File</button>
+      </div>
+    </header>
+
+    <div class="grid-main">
+      <!-- Left Column: Input Form -->
+      <div>
+        <form id="gameForm" autocomplete="off">
+          <div class="card">
+            <div class="card-title">1. Game Info</div>
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="id">ID</label>
+                <input type="number" id="id" value="1" min="1" required />
+              </div>
+              <div class="field">
+                <label for="platform">Platform</label>
+                <select id="platform">
+                  <option value="PC">PC</option>
+                  <option value="Android">Android</option>
+                  <option value="PC / Android">PC / Android</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="price">Price</label>
+                <input type="text" id="price" value="Free" placeholder="Free or TZS 5,000" />
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="title">Game Title</label>
+                <input type="text" id="title" value="Grand Theft Auto V" required />
+              </div>
+              <div class="field">
+                <label for="version">Version / Build</label>
+                <input type="text" id="version" value="v1.0.3411 / Build 16667891" />
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="size">Size</label>
+                <input type="text" id="size" value="112 GB" />
+              </div>
+              <div class="field">
+                <label for="developer">Developer</label>
+                <input type="text" id="developer" value="Rockstar North" />
+              </div>
+              <div class="field">
+                <label for="badge">Badge</label>
+                <input type="text" id="badge" value="UPDATED" placeholder="UPDATED, REPACK, NEW..." />
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="releaseDate">Release Date</label>
+                <input type="date" id="releaseDate" value="2015-04-14" />
+              </div>
+              <div class="field">
+                <label for="updatedAt">Updated Date</label>
+                <input type="date" id="updatedAt" value="2026-11-10" />
+              </div>
+              <div class="field">
+                <label for="category">Categories (comma-separated)</label>
+                <input type="text" id="category" value="Action, Open World" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="description">Description</label>
+              <textarea id="description">Open-world action-adventure game set in Los Santos and Blaine County.</textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">2. Cover Image & 3 Screenshots (Paste Picture URLs)</div>
+
+            <div class="field">
+              <label for="image">Cover Image URL</label>
+              <div class="media-row">
+                <input type="url" id="image" placeholder="Paste cover image address..." />
+                <div class="thumb-box" id="coverThumb">Cover</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="shot1">Screenshot 1 URL</label>
+              <div class="media-row">
+                <input type="url" id="shot1" placeholder="Paste screenshot 1 address..." />
+                <div class="thumb-box" id="shot1Thumb">Shot 1</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="shot2">Screenshot 2 URL</label>
+              <div class="media-row">
+                <input type="url" id="shot2" placeholder="Paste screenshot 2 address..." />
+                <div class="thumb-box" id="shot2Thumb">Shot 2</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="shot3">Screenshot 3 URL</label>
+              <div class="media-row">
+                <input type="url" id="shot3" placeholder="Paste screenshot 3 address..." />
+                <div class="thumb-box" id="shot3Thumb">Shot 3</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">3. System Specifications</div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="req_os">OS</label>
+                <input type="text" id="req_os" value="Windows 10/11 (64-bit)" />
+              </div>
+              <div class="field">
+                <label for="req_cpu">CPU / Processor</label>
+                <input type="text" id="req_cpu" value="Intel Core i5 3470 @ 3.2GHz" />
+              </div>
+              <div class="field">
+                <label for="req_ram">RAM / Memory</label>
+                <input type="text" id="req_ram" value="8 GB" />
+              </div>
+              <div class="field">
+                <label for="req_gpu">GPU / Graphics</label>
+                <input type="text" id="req_gpu" value="NVIDIA GTX 660 2GB" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="req_storage">Storage Space</label>
+              <input type="text" id="req_storage" value="115 GB" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">4. Download Links (1 Direct & 1 Torrent)</div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="direct_host">Direct Download Host Name</label>
+                <input type="text" id="direct_host" value="Direct Server" placeholder="e.g. Buzzheavier / Direct" />
+              </div>
+              <div class="field">
+                <label for="direct_url">Direct Download Link (Single)</label>
+                <input type="url" id="direct_url" placeholder="https://direct-download-link..." />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="torrent_magnet">Torrent / Magnet Link (Single)</label>
+              <input type="text" id="torrent_magnet" placeholder="magnet:?xt=urn:btih:..." />
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="torrent_file">.Torrent File URL (Optional)</label>
+                <input type="url" id="torrent_file" placeholder="https://.../game.torrent" />
+              </div>
+              <div class="field">
+                <label for="torrent_seeders">Torrent Status</label>
+                <input type="text" id="torrent_seeders" value="High Speed" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>5. Extra Mirrors / Multi-Part (Optional)</span>
+              <button type="button" class="btn-ghost btn-sm" id="addPartBtn">+ Add Part / Mirror</button>
+            </div>
+            <div id="partsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">6. Installation Notes</div>
+            <div class="field">
+              <label for="installNotes">One step per line</label>
+              <textarea id="installNotes">Extract files using WinRAR or 7-Zip.
+Run setup.exe as Administrator and wait for installation to finish.
+Launch the game from the desktop shortcut.</textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Live Preview & JSON Output -->
+      <div>
+        <div class="card">
+          <div class="card-title">Live Game Details Preview</div>
+          <div class="preview-banner">
+            <img id="prevCover" class="preview-cover" src="" alt="Cover preview" />
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+                <h2 id="prevTitle" style="font-size:1.15rem;">Grand Theft Auto V</h2>
+                <span class="tag cyan" id="prevBadge">UPDATED</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
+                <span id="prevVersion">v1.0.3411 / Build 16667891</span> • <span id="prevDev">Rockstar North</span>
+              </div>
+              <div class="tags-row">
+                <span class="tag" id="prevPlatform">PC</span>
+                <span class="tag emerald" id="prevPrice">Free</span>
+                <span class="tag" id="prevSize">112 GB</span>
+                <span class="tag" id="prevCategory">Action, Open World</span>
+              </div>
+              <p id="prevDesc" style="font-size:0.82rem; color:var(--muted);"></p>
+            </div>
+          </div>
+
+          <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">Screenshots Preview (3):</div>
+          <div class="preview-shots" id="prevShots"></div>
+
+          <div class="specs-box">
+            <div style="font-weight:700;">System Specifications:</div>
+            <div class="specs-grid" id="prevSpecs"></div>
+          </div>
+
+          <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">Download Links Preview:</div>
+          <div class="link-pills" id="prevLinks"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Generated JSON Output</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-primary btn-sm" id="copyJsonBtn">Copy JSON</button>
+              <button type="button" class="btn-emerald btn-sm" id="addToListBtn">+ Add to games.json</button>
+            </div>
+          </div>
+
+          <div class="collection-bar">
+            <span>Saved in <code>games.json</code> list: <strong id="listCount">0</strong> game(s)</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-ghost btn-sm" id="toggleModeBtn">Mode: Single Object</button>
+              <button type="button" class="btn-danger btn-sm" id="clearListBtn">Clear List</button>
+            </div>
+          </div>
+
+          <pre class="json-out" id="jsonOutput"></pre>
+          <div class="status-msg" id="jsonStatus"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const partsListEl = document.getElementById("partsList");
+    const jsonOutputEl = document.getElementById("jsonOutput");
+    const jsonStatusEl = document.getElementById("jsonStatus");
+
+    let gamesCollection = [];
+    let outputArrayMode = false;
+
+    function escapeAttr(str = "") {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function createPartRow(label = "", url = "") {
+      const row = document.createElement("div");
+      row.className = "dynamic-row";
+      row.innerHTML = `
+        <input type="text" class="p-label" placeholder="Label (e.g. Part 1 / Mirror)" value="${escapeAttr(label)}" />
+        <input type="url" class="p-url" placeholder="https://link..." value="${escapeAttr(url)}" />
+        <button type="button" class="btn-danger btn-sm remove-row" title="Remove">✕</button>
+      `;
+      row.querySelector(".remove-row").addEventListener("click", () => {
+        row.remove();
+        updateAll();
+      });
+      row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", updateAll));
+      partsListEl.appendChild(row);
+    }
+
+    function setThumb(boxId, url, fallbackText) {
+      const box = document.getElementById(boxId);
+      const clean = (url || "").trim();
+      if (!clean) {
+        box.innerHTML = fallbackText;
+        return;
+      }
+      box.innerHTML = `<img src="${escapeAttr(clean)}" alt="${escapeAttr(fallbackText)}" onerror="this.parentElement.textContent='Invalid'" />`;
+    }
+
+    function buildGameObject() {
+      const sizeVal = document.getElementById("size").value.trim();
+      const directHost = document.getElementById("direct_host").value.trim() || "Direct Download";
+      const directUrl = document.getElementById("direct_url").value.trim();
+
+      const screenshots = [
+        document.getElementById("shot1").value.trim(),
+        document.getElementById("shot2").value.trim(),
+        document.getElementById("shot3").value.trim()
+      ].filter(Boolean);
+
+      const parts = Array.from(partsListEl.querySelectorAll(".dynamic-row"))
+        .map((r) => ({
+          label: r.querySelector(".p-label").value.trim(),
+          url: r.querySelector(".p-url").value.trim()
+        }))
+        .filter((x) => x.label || x.url);
+
+      const installNotes = String(document.getElementById("installNotes").value || "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      return {
+        id: Number(document.getElementById("id").value) || 1,
+        title: document.getElementById("title").value.trim(),
+        version: document.getElementById("version").value.trim(),
+        size: sizeVal,
+        developer: document.getElementById("developer").value.trim(),
+        releaseDate: document.getElementById("releaseDate").value.trim(),
+        updatedAt: document.getElementById("updatedAt").value.trim(),
+        platform: document.getElementById("platform").value,
+        category: document.getElementById("category").value.trim(),
+        price: document.getElementById("price").value.trim(),
+        badge: document.getElementById("badge").value.trim(),
+        image: document.getElementById("image").value.trim(),
+        screenshots,
+        description: document.getElementById("description").value.trim(),
+        requirements: {
+          os: document.getElementById("req_os").value.trim(),
+          cpu: document.getElementById("req_cpu").value.trim(),
+          ram: document.getElementById("req_ram").value.trim(),
+          gpu: document.getElementById("req_gpu").value.trim(),
+          storage: document.getElementById("req_storage").value.trim()
+        },
+        downloads: {
+          direct: directUrl ? [{ host: directHost, url: directUrl, size: sizeVal }] : [],
+          torrent: {
+            magnet: document.getElementById("torrent_magnet").value.trim(),
+            torrentFile: document.getElementById("torrent_file").value.trim(),
+            seeders: document.getElementById("torrent_seeders").value.trim()
+          },
+          parts
+        },
+        installNotes
+      };
+    }
+
+    function applyGameObject(data) {
+      if (!data || typeof data !== "object") return;
+      document.getElementById("id").value = data.id ?? 1;
+      document.getElementById("title").value = data.title ?? "";
+      document.getElementById("version").value = data.version ?? "";
+      document.getElementById("size").value = data.size ?? "";
+      document.getElementById("developer").value = data.developer ?? "";
+      document.getElementById("releaseDate").value = data.releaseDate ?? "";
+      document.getElementById("updatedAt").value = data.updatedAt ?? "";
+      document.getElementById("platform").value = data.platform ?? "PC";
+      document.getElementById("category").value = data.category ?? "";
+      document.getElementById("price").value = data.price ?? "Free";
+      document.getElementById("badge").value = data.badge ?? "";
+      document.getElementById("image").value = data.image ?? "";
+
+      const shots = Array.isArray(data.screenshots) ? data.screenshots : [];
+      document.getElementById("shot1").value = shots[0] || "";
+      document.getElementById("shot2").value = shots[1] || "";
+      document.getElementById("shot3").value = shots[2] || "";
+
+      document.getElementById("description").value = data.description ?? "";
+
+      const req = data.requirements || {};
+      document.getElementById("req_os").value = req.os ?? "";
+      document.getElementById("req_cpu").value = req.cpu ?? "";
+      document.getElementById("req_ram").value = req.ram ?? "";
+      document.getElementById("req_gpu").value = req.gpu ?? "";
+      document.getElementById("req_storage").value = req.storage ?? "";
+
+      const dl = data.downloads || {};
+      const firstDirect = Array.isArray(dl.direct) && dl.direct.length ? dl.direct[0] : {};
+      document.getElementById("direct_host").value = firstDirect.host || "Direct Download";
+      document.getElementById("direct_url").value = firstDirect.url || "";
+
+      document.getElementById("torrent_magnet").value = dl.torrent?.magnet || "";
+      document.getElementById("torrent_file").value = dl.torrent?.torrentFile || "";
+      document.getElementById("torrent_seeders").value = dl.torrent?.seeders || "High Speed";
+
+      partsListEl.innerHTML = "";
+      (dl.parts || []).forEach((p) => createPartRow(p.label, p.url));
+
+      if (Array.isArray(data.installNotes)) {
+        document.getElementById("installNotes").value = data.installNotes.join("\n");
+      }
+
+      updateAll();
+    }
+
+    function updatePreview(game) {
+      setThumb("coverThumb", game.image, "Cover");
+      setThumb("shot1Thumb", game.screenshots[0], "Shot 1");
+      setThumb("shot2Thumb", game.screenshots[1], "Shot 2");
+      setThumb("shot3Thumb", game.screenshots[2], "Shot 3");
+
+      document.getElementById("prevTitle").textContent = game.title || "Untitled Game";
+      document.getElementById("prevBadge").textContent = game.badge || "GAME";
+      document.getElementById("prevVersion").textContent = game.version || "Version N/A";
+      document.getElementById("prevDev").textContent = game.developer || "Developer N/A";
+      document.getElementById("prevPlatform").textContent = game.platform || "PC";
+      document.getElementById("prevPrice").textContent = game.price || "Free";
+      document.getElementById("prevSize").textContent = game.size || "Size N/A";
+      document.getElementById("prevCategory").textContent = game.category || "General";
+      document.getElementById("prevDesc").textContent = game.description || "";
+
+      const coverEl = document.getElementById("prevCover");
+      coverEl.src = game.image || "";
+
+      const shotsContainer = document.getElementById("prevShots");
+      shotsContainer.innerHTML = [0, 1, 2]
+        .map((i) => {
+          const url = game.screenshots[i];
+          return url
+            ? `<img src="${escapeAttr(url)}" alt="Screenshot ${i + 1}" />`
+            : `<div class="thumb-box" style="width:100%;height:68px;">Shot ${i + 1}</div>`;
+        })
+        .join("");
+
+      const r = game.requirements || {};
+      document.getElementById("prevSpecs").innerHTML = `
+        <div><strong>OS:</strong> ${escapeAttr(r.os || "—")}</div>
+        <div><strong>CPU:</strong> ${escapeAttr(r.cpu || "—")}</div>
+        <div><strong>RAM:</strong> ${escapeAttr(r.ram || "—")}</div>
+        <div><strong>GPU:</strong> ${escapeAttr(r.gpu || "—")}</div>
+        <div><strong>Storage:</strong> ${escapeAttr(r.storage || "—")}</div>
+      `;
+
+      const linksContainer = document.getElementById("prevLinks");
+      linksContainer.innerHTML = "";
+
+      if (game.downloads.direct && game.downloads.direct.length) {
+        const d = game.downloads.direct[0];
+        const a = document.createElement("a");
+        a.className = "link-pill direct";
+        a.href = d.url || "#";
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = `Direct: ${d.host}${d.size ? ` (${d.size})` : ""}`;
+        linksContainer.appendChild(a);
+      }
+
+      if (game.downloads.torrent && game.downloads.torrent.magnet) {
+        const t = document.createElement("a");
+        t.className = "link-pill torrent";
+        t.href = game.downloads.torrent.magnet;
+        t.textContent = `Torrent Magnet (${game.downloads.torrent.seeders || "P2P"})`;
+        linksContainer.appendChild(t);
+      }
+
+      (game.downloads.parts || []).forEach((p) => {
+        const span = document.createElement("span");
+        span.className = "link-pill";
+        span.textContent = p.label || "Extra Link";
+        linksContainer.appendChild(span);
+      });
+    }
+
+    function updateAll() {
+      const currentGame = buildGameObject();
+      updatePreview(currentGame);
+      document.getElementById("listCount").textContent = String(gamesCollection.length);
+
+      const payload = outputArrayMode ? gamesCollection : currentGame;
+      jsonOutputEl.textContent = JSON.stringify(payload, null, 2);
+      document.getElementById("toggleModeBtn").textContent = outputArrayMode
+        ? "Mode: Array (games.json)"
+        : "Mode: Single Object";
+    }
+
+    function loadSample() {
+      applyGameObject({
+        id: 1,
+        title: "Grand Theft Auto V",
+        version: "v1.0.3411 / Build 16667891",
+        size: "112 GB",
+        developer: "Rockstar North",
+        releaseDate: "2015-04-14",
+        updatedAt: "2026-11-10",
+        platform: "PC",
+        category: "Action, Open World",
+        price: "Free",
+        badge: "UPDATED",
+        image: "",
+        screenshots: ["", "", ""],
+        description: "Open-world action-adventure game set in Los Santos and Blaine County.",
+        requirements: {
+          os: "Windows 10/11 (64-bit)",
+          cpu: "Intel Core i5 3470 @ 3.2GHz",
+          ram: "8 GB",
+          gpu: "NVIDIA GTX 660 2GB",
+          storage: "115 GB"
+        },
+        downloads: {
+          direct: [{ host: "Direct Download", url: "", size: "112 GB" }],
+          torrent: {
+            magnet: "",
+            torrentFile: "",
+            seeders: "High Speed"
+          },
+          parts: []
+        },
+        installNotes: [
+          "Extract files using WinRAR or 7-Zip.",
+          "Run setup.exe as Administrator and wait for installation to finish.",
+          "Launch the game from the desktop shortcut."
+        ]
+      });
+    }
+
+    document.querySelectorAll("#gameForm input, #gameForm select, #gameForm textarea").forEach((el) => {
+      el.addEventListener("input", updateAll);
+      el.addEventListener("change", updateAll);
+    });
+
+    document.getElementById("addPartBtn").addEventListener("click", () => createPartRow());
+    document.getElementById("loadSampleBtn").addEventListener("click", loadSample);
+
+    document.getElementById("clearFormBtn").addEventListener("click", () => {
+      document.getElementById("gameForm").reset();
+      partsListEl.innerHTML = "";
+      updateAll();
+    });
+
+    document.getElementById("addToListBtn").addEventListener("click", () => {
+      const game = buildGameObject();
+      if (!game.title) {
+        jsonStatusEl.textContent = "Enter a game title before adding to the list.";
+        return;
+      }
+      const idx = gamesCollection.findIndex((g) => Number(g.id) === Number(game.id));
+      if (idx >= 0) {
+        gamesCollection[idx] = game;
+        jsonStatusEl.textContent = `Updated game ID #${game.id} in games.json list.`;
+      } else {
+        gamesCollection.push(game);
+        jsonStatusEl.textContent = `Added "${game.title}" to games.json list.`;
+      }
+      outputArrayMode = true;
+      updateAll();
+    });
+
+    document.getElementById("toggleModeBtn").addEventListener("click", () => {
+      outputArrayMode = !outputArrayMode;
+      updateAll();
+    });
+
+    document.getElementById("clearListBtn").addEventListener("click", () => {
+      gamesCollection = [];
+      outputArrayMode = false;
+      jsonStatusEl.textContent = "Cleared saved games list.";
+      updateAll();
+    });
+
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(jsonOutputEl.textContent);
+        jsonStatusEl.textContent = "Copied JSON to clipboard!";
+      } catch {
+        jsonStatusEl.textContent = "Select and copy from the JSON box manually.";
+      }
+    });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([jsonOutputEl.textContent], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = outputArrayMode ? "games.json" : `game-${buildGameObject().id || "entry"}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      jsonStatusEl.textContent = `Downloaded ${a.download}`;
+    });
+
+    loadSample();
+  </script>
+</body>
+</html>
