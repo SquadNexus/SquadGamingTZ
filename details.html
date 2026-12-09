@@ -161,6 +161,11 @@
       transition: border-color 0.15s ease;
     }
 
+    input[type="file"] {
+      padding: 7px 9px;
+      font-size: 0.82rem;
+    }
+
     input:focus,
     select:focus,
     textarea:focus {
@@ -170,6 +175,18 @@
     textarea {
       min-height: 82px;
       resize: vertical;
+    }
+
+    .file-upload-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .file-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .media-row {
@@ -553,7 +570,7 @@
           </div>
 
           <div class="card">
-            <div class="card-title">4. Download Links (1 Direct & 1 Torrent)</div>
+            <div class="card-title">4. Download Links (1 Direct & Torrent File Upload)</div>
 
             <div class="form-grid">
               <div class="field">
@@ -567,19 +584,17 @@
             </div>
 
             <div class="field">
-              <label for="torrent_magnet">Torrent / Magnet Link (Single)</label>
-              <input type="text" id="torrent_magnet" placeholder="magnet:?xt=urn:btih:..." />
+              <label for="torrent_file_input">Upload .Torrent File</label>
+              <div class="file-upload-row">
+                <input type="file" id="torrent_file_input" accept=".torrent,application/x-bittorrent" />
+                <button type="button" class="btn-danger btn-sm" id="clearTorrentFileBtn">Clear File</button>
+              </div>
+              <div class="file-meta" id="torrentFileMeta">No .torrent file uploaded.</div>
             </div>
 
-            <div class="form-grid">
-              <div class="field">
-                <label for="torrent_file">.Torrent File URL (Optional)</label>
-                <input type="url" id="torrent_file" placeholder="https://.../game.torrent" />
-              </div>
-              <div class="field">
-                <label for="torrent_seeders">Torrent Status</label>
-                <input type="text" id="torrent_seeders" value="High Speed" />
-              </div>
+            <div class="field">
+              <label for="torrent_seeders">Torrent Status</label>
+              <input type="text" id="torrent_seeders" value="High Speed" />
             </div>
           </div>
 
@@ -667,12 +682,34 @@ Launch the game from the desktop shortcut.</textarea>
     const partsListEl = document.getElementById("partsList");
     const jsonOutputEl = document.getElementById("jsonOutput");
     const jsonStatusEl = document.getElementById("jsonStatus");
+    const torrentFileInputEl = document.getElementById("torrent_file_input");
+    const torrentFileMetaEl = document.getElementById("torrentFileMeta");
 
     let gamesCollection = [];
     let outputArrayMode = false;
+    let uploadedTorrent = {
+      torrentFileName: "",
+      torrentFileSize: "",
+      torrentFile: ""
+    };
 
     function escapeAttr(str = "") {
       return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes && bytes !== 0) return "";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function updateTorrentMetaDisplay() {
+      if (uploadedTorrent.torrentFileName) {
+        torrentFileMetaEl.textContent = `Uploaded: ${uploadedTorrent.torrentFileName}${uploadedTorrent.torrentFileSize ? ` (${uploadedTorrent.torrentFileSize})` : ""}`;
+      } else {
+        torrentFileMetaEl.textContent = "No .torrent file uploaded.";
+      }
     }
 
     function createPartRow(label = "", url = "") {
@@ -749,8 +786,9 @@ Launch the game from the desktop shortcut.</textarea>
         downloads: {
           direct: directUrl ? [{ host: directHost, url: directUrl, size: sizeVal }] : [],
           torrent: {
-            magnet: document.getElementById("torrent_magnet").value.trim(),
-            torrentFile: document.getElementById("torrent_file").value.trim(),
+            torrentFileName: uploadedTorrent.torrentFileName,
+            torrentFileSize: uploadedTorrent.torrentFileSize,
+            torrentFile: uploadedTorrent.torrentFile,
             seeders: document.getElementById("torrent_seeders").value.trim()
           },
           parts
@@ -793,8 +831,13 @@ Launch the game from the desktop shortcut.</textarea>
       document.getElementById("direct_host").value = firstDirect.host || "Direct Download";
       document.getElementById("direct_url").value = firstDirect.url || "";
 
-      document.getElementById("torrent_magnet").value = dl.torrent?.magnet || "";
-      document.getElementById("torrent_file").value = dl.torrent?.torrentFile || "";
+      uploadedTorrent = {
+        torrentFileName: dl.torrent?.torrentFileName || "",
+        torrentFileSize: dl.torrent?.torrentFileSize || "",
+        torrentFile: dl.torrent?.torrentFile || ""
+      };
+      torrentFileInputEl.value = "";
+      updateTorrentMetaDisplay();
       document.getElementById("torrent_seeders").value = dl.torrent?.seeders || "High Speed";
 
       partsListEl.innerHTML = "";
@@ -859,11 +902,12 @@ Launch the game from the desktop shortcut.</textarea>
         linksContainer.appendChild(a);
       }
 
-      if (game.downloads.torrent && game.downloads.torrent.magnet) {
+      if (game.downloads.torrent && game.downloads.torrent.torrentFile) {
         const t = document.createElement("a");
         t.className = "link-pill torrent";
-        t.href = game.downloads.torrent.magnet;
-        t.textContent = `Torrent Magnet (${game.downloads.torrent.seeders || "P2P"})`;
+        t.href = game.downloads.torrent.torrentFile;
+        t.download = game.downloads.torrent.torrentFileName || "game.torrent";
+        t.textContent = `Torrent File: ${game.downloads.torrent.torrentFileName || "game.torrent"}`;
         linksContainer.appendChild(t);
       }
 
@@ -913,7 +957,8 @@ Launch the game from the desktop shortcut.</textarea>
         downloads: {
           direct: [{ host: "Direct Download", url: "", size: "112 GB" }],
           torrent: {
-            magnet: "",
+            torrentFileName: "",
+            torrentFileSize: "",
             torrentFile: "",
             seeders: "High Speed"
           },
@@ -927,7 +972,36 @@ Launch the game from the desktop shortcut.</textarea>
       });
     }
 
+    torrentFileInputEl.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedTorrent = {
+          torrentFileName: file.name,
+          torrentFileSize: formatBytes(file.size),
+          torrentFile: typeof reader.result === "string" ? reader.result : ""
+        };
+        updateTorrentMetaDisplay();
+        updateAll();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("clearTorrentFileBtn").addEventListener("click", () => {
+      uploadedTorrent = {
+        torrentFileName: "",
+        torrentFileSize: "",
+        torrentFile: ""
+      };
+      torrentFileInputEl.value = "";
+      updateTorrentMetaDisplay();
+      updateAll();
+    });
+
     document.querySelectorAll("#gameForm input, #gameForm select, #gameForm textarea").forEach((el) => {
+      if (el.type === "file") return;
       el.addEventListener("input", updateAll);
       el.addEventListener("change", updateAll);
     });
@@ -938,6 +1012,12 @@ Launch the game from the desktop shortcut.</textarea>
     document.getElementById("clearFormBtn").addEventListener("click", () => {
       document.getElementById("gameForm").reset();
       partsListEl.innerHTML = "";
+      uploadedTorrent = {
+        torrentFileName: "",
+        torrentFileSize: "",
+        torrentFile: ""
+      };
+      updateTorrentMetaDisplay();
       updateAll();
     });
 
