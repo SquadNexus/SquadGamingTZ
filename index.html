@@ -1,1 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SquadGames — Free & Modded PC & Android Games</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="./index.html" class="logo">SQUAD<span>GAMES</span></a>
+      <nav class="nav-links">
+        <a href="./index.html" class="active">All Games</a>
+        <a href="./index.html?platform=PC">PC Games</a>
+        <a href="./index.html?platform=Android">Android</a>
+        <a href="./index.html?genre=Turn-Based">Turn-Based</a>
+        <a href="./admin.html">+ Add Game</a>
+      </nav>
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Search games, genres, versions..." />
+      </div>
+    </div>
+  </header>
 
+  <main class="container">
+    <div class="page-header">
+      <h1 id="catalogHeading">Browse <span>All Games</span></h1>
+      <div class="count-badge" id="gamesCount">0 Games</div>
+    </div>
+
+    <div class="genre-bar" id="genreBar">
+      <button type="button" class="genre-pill active" data-genre="All">All</button>
+      <button type="button" class="genre-pill" data-genre="Turn-Based">Turn-Based</button>
+      <button type="button" class="genre-pill" data-genre="Action">Action</button>
+      <button type="button" class="genre-pill" data-genre="Open World">Open World</button>
+      <button type="button" class="genre-pill" data-genre="RPG">RPG</button>
+      <button type="button" class="genre-pill" data-genre="Strategy">Strategy</button>
+      <button type="button" class="genre-pill" data-genre="Racing">Racing</button>
+      <button type="button" class="genre-pill" data-genre="Simulation">Simulation</button>
+      <button type="button" class="genre-pill" data-genre="Sports">Sports</button>
+    </div>
+
+    <section class="games-grid" id="gamesGrid"></section>
+  </main>
+
+  <footer>
+    <div class="container">SquadGames Store — Powered by games.json</div>
+  </footer>
+
+  <script src="./script.js"></script>
+</body>
+</html>
