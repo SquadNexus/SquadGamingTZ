@@ -94,7 +94,7 @@ async function initCatalogPage() {
         const primaryGenre = String(game.category || "Game").split(",")[0].trim();
 
         return `
-          <a class="game-card" href="./game.html?id=${encodeURIComponent(game.id)}">
+          <a class="game-card" href="./details.html?id=${encodeURIComponent(game.id)}">
             <div class="poster-wrap">
               <img src="${escapeHtml(poster)}" alt="${escapeHtml(game.title)}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
               <span class="badge-top-left">${escapeHtml(game.version || game.platform || "PC")}</span>
@@ -124,20 +124,23 @@ async function initCatalogPage() {
     });
   });
 
-  searchInput.addEventListener("input", (e) => {
-    searchQuery = e.target.value.trim().toLowerCase();
-    render();
-  });
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      render();
+    });
+  }
 
   syncActivePills();
   render();
 }
 
-/* ---------------- GAME DETAILS PAGE (game.html) ---------------- */
+/* ---------------- GAME DETAILS PAGE (details.html) ---------------- */
 async function initGameDetailPage() {
-  const container = document.getElementById("gameDetailContainer");
-  if (!container) return;
+  const root = document.getElementById("detailsRoot") || document.getElementById("gameDetailContainer");
+  if (!root) return;
 
+  const bgBlur = document.getElementById("pageBgBlur") || document.getElementById("gamePageBg");
   const params = new URLSearchParams(window.location.search);
   const idParam = params.get("id");
 
@@ -145,60 +148,128 @@ async function initGameDetailPage() {
   try {
     games = await fetchGames();
   } catch (err) {
-    container.innerHTML = `<p style="padding:30px 0;color:#fca5a5;">Error loading games.json: ${escapeHtml(err.message)}</p>`;
+    root.innerHTML = `<p style="padding:36px 0;color:#fca5a5;">Error loading games.json: ${escapeHtml(err.message)}</p>`;
     return;
   }
 
   const game = games.find((g) => String(g.id) === String(idParam)) || games[0];
   if (!game) {
-    container.innerHTML = `<p style="padding:30px 0;">Game not found.</p>`;
+    root.innerHTML = `<p style="padding:36px 0;">Game not found.</p>`;
     return;
   }
 
-  document.title = `${game.title} — SquadGames`;
+  document.title = `${game.title || "Game"} — SquadGames`;
+
   const poster = game.image && game.image.trim() ? game.image.trim() : FALLBACK_IMG;
-  const shots = Array.isArray(game.screenshots) ? game.screenshots.filter(Boolean).slice(0, 3) : [];
+  const bgUrl = (game.backgroundImage && game.backgroundImage.trim()) || poster;
+  if (bgBlur) {
+    bgBlur.style.backgroundImage = `url("${bgUrl.replace(/"/g, "%22")}")`;
+  }
+
+  const shots = Array.isArray(game.screenshots)
+    ? game.screenshots.map((s) => (s || "").trim()).filter(Boolean).slice(0, 3)
+    : [];
+
+  const genres = String(game.category || "")
+    .split(",")
+    .map((c) => c.trim())
+    .filter(Boolean);
+
   const req = game.requirements || {};
   const direct = Array.isArray(game.downloads?.direct) ? game.downloads.direct[0] : null;
   const torrent = game.downloads?.torrent || {};
   const parts = Array.isArray(game.downloads?.parts) ? game.downloads.parts : [];
   const notes = Array.isArray(game.installNotes) ? game.installNotes : [];
 
-  container.innerHTML = `
-    <section class="detail-hero">
-      <img class="detail-poster" src="${escapeHtml(poster)}" alt="${escapeHtml(game.title)}" onerror="this.src='${FALLBACK_IMG}'" />
-      <div>
-        <div class="tag-list" style="margin-top:0;">
-          ${game.badge ? `<span class="pill-tag cyan">${escapeHtml(game.badge)}</span>` : ""}
-          <span class="pill-tag">${escapeHtml(game.platform || "PC")}</span>
-          <span class="pill-tag">${escapeHtml(game.price || "Free")}</span>
-          ${game.size ? `<span class="pill-tag">${escapeHtml(game.size)}</span>` : ""}
+  const torrentHref = torrent.fileDataUrl || torrent.filePath || torrent.torrentFile || torrent.magnet || "";
+  const torrentText = torrent.fileName || (torrent.magnet ? "Torrent Magnet" : "Download .Torrent");
+
+  const related = games
+    .filter((g) => String(g.id) !== String(game.id))
+    .slice(0, 6);
+
+  root.innerHTML = `
+    <section class="hero-panel">
+      <div class="hero-banner-bg" style="background-image:url('${escapeHtml(bgUrl)}')"></div>
+      <div class="hero-content">
+        <div class="poster-col">
+          <img class="hero-poster" src="${escapeHtml(poster)}" alt="${escapeHtml(game.title)}" onerror="this.src='${FALLBACK_IMG}'" />
+          <div class="side-meta-box">
+            <div class="side-meta-row"><span>Platform</span><strong>${escapeHtml(game.platform || "PC")}</strong></div>
+            <div class="side-meta-row"><span>Size</span><strong>${escapeHtml(game.size || "N/A")}</strong></div>
+            <div class="side-meta-row"><span>Price</span><strong>${escapeHtml(game.price || "Free")}</strong></div>
+          </div>
         </div>
-        <h1 style="font-size:1.85rem; margin-bottom:6px;">${escapeHtml(game.title)}</h1>
-        <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">
-          ${escapeHtml(game.version || "")} • Developer: <strong>${escapeHtml(game.developer || "Unknown")}</strong> • Released: ${escapeHtml(game.releaseDate || "N/A")}
-        </p>
-        <div class="tag-list">
-          ${String(game.category || "")
-            .split(",")
-            .map((c) => c.trim())
-            .filter(Boolean)
-            .map((c) => `<a class="pill-tag" href="./index.html?genre=${encodeURIComponent(c)}">${escapeHtml(c)}</a>`)
-            .join("")}
+
+        <div>
+          <div class="game-title-row">
+            <h1>${escapeHtml(game.title)}</h1>
+            ${game.badge ? `<span class="status-chip">${escapeHtml(game.badge)}</span>` : ""}
+          </div>
+
+          <div class="info-strip">
+            ${game.version ? `<span>Version: <strong>${escapeHtml(game.version)}</strong></span>` : ""}
+            ${game.developer ? `<span>Developer: <strong>${escapeHtml(game.developer)}</strong></span>` : ""}
+            ${game.releaseDate ? `<span>Release: <strong>${escapeHtml(game.releaseDate)}</strong></span>` : ""}
+            ${game.updatedAt ? `<span>Updated: <strong>${escapeHtml(game.updatedAt)}</strong></span>` : ""}
+          </div>
+
+          <div class="genre-chips">
+            ${genres
+              .map(
+                (g) =>
+                  `<a class="genre-chip" href="./index.html?genre=${encodeURIComponent(g)}">${escapeHtml(g)}</a>`
+              )
+              .join("")}
+          </div>
+
+          <p class="about-text" style="margin-bottom:14px;">${escapeHtml(game.description || "")}</p>
+
+          <div class="dl-bar">
+            ${
+              direct && direct.url
+                ? `<a class="btn-direct" href="${escapeHtml(direct.url)}" target="_blank" rel="noopener noreferrer">
+                    ⚡ ${escapeHtml(direct.host || "Direct Download")} ${direct.size ? `(${escapeHtml(direct.size)})` : ""}
+                  </a>`
+                : ""
+            }
+            ${
+              torrentHref
+                ? `<a class="btn-torrent" href="${escapeHtml(torrentHref)}" ${
+                    torrent.fileName ? `download="${escapeHtml(torrent.fileName)}"` : ""
+                  }>
+                    🧲 ${escapeHtml(torrentText)} ${torrent.seeders ? `• ${escapeHtml(torrent.seeders)}` : ""}
+                  </a>`
+                : ""
+            }
+            ${parts
+              .filter((p) => p.url)
+              .map(
+                (p) =>
+                  `<a class="btn-mirror" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+                    p.label || "Mirror"
+                  )}</a>`
+              )
+              .join("")}
+          </div>
         </div>
-        <p style="color:var(--text); font-size:0.94rem; margin-top:12px;">${escapeHtml(game.description || "")}</p>
       </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-heading"><span>About This Game</span></div>
+      <p class="about-text">${escapeHtml(game.description || "No description provided.")}</p>
     </section>
 
     ${
       shots.length
-        ? `<section class="detail-section">
-            <h2>Screenshots</h2>
-            <div class="screenshots-grid">
+        ? `<section class="section-card">
+            <div class="section-heading"><span>Screenshots</span></div>
+            <div class="shots-row">
               ${shots
                 .map(
                   (src, idx) =>
-                    `<img src="${escapeHtml(src)}" alt="Screenshot ${idx + 1}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />`
+                    `<img class="shot-thumb" src="${escapeHtml(src)}" alt="Screenshot ${idx + 1}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" onclick="openLightbox('${escapeHtml(src)}')" />`
                 )
                 .join("")}
             </div>
@@ -206,60 +277,57 @@ async function initGameDetailPage() {
         : ""
     }
 
-    <section class="detail-section">
-      <h2>System Specifications</h2>
-      <div class="specs-table">
-        <div class="spec-item"><span>OS</span>${escapeHtml(req.os || "Not specified")}</div>
-        <div class="spec-item"><span>Processor (CPU)</span>${escapeHtml(req.cpu || "Not specified")}</div>
-        <div class="spec-item"><span>Memory (RAM)</span>${escapeHtml(req.ram || "Not specified")}</div>
-        <div class="spec-item"><span>Graphics (GPU)</span>${escapeHtml(req.gpu || "Not specified")}</div>
-        <div class="spec-item"><span>Storage</span>${escapeHtml(req.storage || game.size || "Not specified")}</div>
-      </div>
-    </section>
+    <div class="two-col-panels">
+      <section class="section-card" style="margin-top:0;">
+        <div class="section-heading"><span>Installation Notes</span></div>
+        ${
+          notes.length
+            ? `<ol class="install-steps">${notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}</ol>`
+            : `<p class="about-text">Extract files and run the installer or game executable.</p>`
+        }
+      </section>
 
-    <section class="detail-section">
-      <h2>Download Links</h2>
-      <div class="download-actions">
-        ${
-          direct && direct.url
-            ? `<a class="dl-btn direct" href="${escapeHtml(direct.url)}" target="_blank" rel="noopener noreferrer">
-                ⚡ ${escapeHtml(direct.host || "Direct Download")} ${direct.size ? `(${escapeHtml(direct.size)})` : ""}
-              </a>`
-            : ""
-        }
-        ${
-          torrent.magnet
-            ? `<a class="dl-btn torrent" href="${escapeHtml(torrent.magnet)}">
-                🧲 Torrent Magnet ${torrent.seeders ? `(${escapeHtml(torrent.seeders)})` : ""}
-              </a>`
-            : ""
-        }
-        ${
-          torrent.torrentFile
-            ? `<a class="dl-btn mirror" href="${escapeHtml(torrent.torrentFile)}" target="_blank" rel="noopener noreferrer">
-                ⬇ .Torrent File
-              </a>`
-            : ""
-        }
-        ${parts
-          .filter((p) => p.url)
-          .map(
-            (p) =>
-              `<a class="dl-btn mirror" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-                p.label || "Mirror Link"
-              )}</a>`
-          )
-          .join("")}
+      <section class="section-card" style="margin-top:0;">
+        <div class="section-heading"><span>Game Information</span></div>
+        <div class="game-info-table">
+          <div class="game-info-line"><span>Title</span><strong>${escapeHtml(game.title || "—")}</strong></div>
+          <div class="game-info-line"><span>Version</span><strong>${escapeHtml(game.version || "—")}</strong></div>
+          <div class="game-info-line"><span>Developer</span><strong>${escapeHtml(game.developer || "—")}</strong></div>
+          <div class="game-info-line"><span>Platform</span><strong>${escapeHtml(game.platform || "—")}</strong></div>
+          <div class="game-info-line"><span>Release Date</span><strong>${escapeHtml(game.releaseDate || "—")}</strong></div>
+          <div class="game-info-line"><span>Size</span><strong>${escapeHtml(game.size || "—")}</strong></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="section-card">
+      <div class="section-heading"><span>System Specifications</span></div>
+      <div class="specs-grid">
+        <div class="spec-box"><small>Operating System</small>${escapeHtml(req.os || "Not specified")}</div>
+        <div class="spec-box"><small>Processor (CPU)</small>${escapeHtml(req.cpu || "Not specified")}</div>
+        <div class="spec-box"><small>Memory (RAM)</small>${escapeHtml(req.ram || "Not specified")}</div>
+        <div class="spec-box"><small>Graphics (GPU)</small>${escapeHtml(req.gpu || "Not specified")}</div>
+        <div class="spec-box" style="grid-column: 1 / -1;"><small>Storage Required</small>${escapeHtml(req.storage || game.size || "Not specified")}</div>
       </div>
     </section>
 
     ${
-      notes.length
-        ? `<section class="detail-section">
-            <h2>Installation Notes</h2>
-            <ol class="notes-list">
-              ${notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}
-            </ol>
+      related.length
+        ? `<section class="section-card">
+            <div class="section-heading"><span>More Games</span></div>
+            <div class="similar-grid">
+              ${related
+                .map((item) => {
+                  const relPoster = item.image && item.image.trim() ? item.image.trim() : FALLBACK_IMG;
+                  return `
+                    <a class="similar-card" href="./details.html?id=${encodeURIComponent(item.id)}">
+                      <img src="${escapeHtml(relPoster)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
+                      <div class="similar-card-title">${escapeHtml(item.title)}</div>
+                    </a>
+                  `;
+                })
+                .join("")}
+            </div>
           </section>`
         : ""
     }
