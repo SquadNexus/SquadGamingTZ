@@ -162,7 +162,7 @@
     }
 
     input[type="file"] {
-      padding: 7px 9px;
+      padding: 7px 10px;
       font-size: 0.82rem;
     }
 
@@ -175,18 +175,6 @@
     textarea {
       min-height: 82px;
       resize: vertical;
-    }
-
-    .file-upload-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .file-meta {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 2px;
     }
 
     .media-row {
@@ -279,14 +267,31 @@
     }
 
     .preview-banner {
+      position: relative;
       display: flex;
       gap: 14px;
       align-items: flex-start;
-      background: var(--panel-2);
+      background-color: var(--panel-2);
+      background-size: cover;
+      background-position: center;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
       margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .preview-banner.has-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(9, 13, 22, 0.92) 20%, rgba(9, 13, 22, 0.78) 100%);
+      z-index: 0;
+    }
+
+    .preview-banner > * {
+      position: relative;
+      z-index: 1;
     }
 
     .preview-cover {
@@ -406,6 +411,12 @@
       color: var(--cyan);
     }
 
+    .file-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .collection-bar {
       display: flex;
       flex-wrap: wrap;
@@ -508,13 +519,21 @@
           </div>
 
           <div class="card">
-            <div class="card-title">2. Cover Image & 3 Screenshots (Paste Picture URLs)</div>
+            <div class="card-title">2. Cover Image, Page Background & 3 Screenshots</div>
 
             <div class="field">
               <label for="image">Cover Image URL</label>
               <div class="media-row">
                 <input type="url" id="image" placeholder="Paste cover image address..." />
                 <div class="thumb-box" id="coverThumb">Cover</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="bgImage">Game Page Background Image URL</label>
+              <div class="media-row">
+                <input type="url" id="bgImage" placeholder="Paste background image address for this game page..." />
+                <div class="thumb-box" id="bgThumb">BG</div>
               </div>
             </div>
 
@@ -570,7 +589,7 @@
           </div>
 
           <div class="card">
-            <div class="card-title">4. Download Links (1 Direct & Torrent File Upload)</div>
+            <div class="card-title">4. Download Links (1 Direct & 1 Torrent File Upload)</div>
 
             <div class="form-grid">
               <div class="field">
@@ -584,12 +603,9 @@
             </div>
 
             <div class="field">
-              <label for="torrent_file_input">Upload .Torrent File</label>
-              <div class="file-upload-row">
-                <input type="file" id="torrent_file_input" accept=".torrent,application/x-bittorrent" />
-                <button type="button" class="btn-danger btn-sm" id="clearTorrentFileBtn">Clear File</button>
-              </div>
-              <div class="file-meta" id="torrentFileMeta">No .torrent file uploaded.</div>
+              <label for="torrent_file_upload">Upload .Torrent File (Single)</label>
+              <input type="file" id="torrent_file_upload" accept=".torrent,application/x-bittorrent" />
+              <div class="file-note" id="torrentFileStatus">No .torrent file uploaded yet.</div>
             </div>
 
             <div class="field">
@@ -622,7 +638,7 @@ Launch the game from the desktop shortcut.</textarea>
       <div>
         <div class="card">
           <div class="card-title">Live Game Details Preview</div>
-          <div class="preview-banner">
+          <div class="preview-banner" id="prevBanner">
             <img id="prevCover" class="preview-cover" src="" alt="Cover preview" />
             <div style="flex:1; min-width:0;">
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
@@ -682,34 +698,18 @@ Launch the game from the desktop shortcut.</textarea>
     const partsListEl = document.getElementById("partsList");
     const jsonOutputEl = document.getElementById("jsonOutput");
     const jsonStatusEl = document.getElementById("jsonStatus");
-    const torrentFileInputEl = document.getElementById("torrent_file_input");
-    const torrentFileMetaEl = document.getElementById("torrentFileMeta");
+    const torrentFileInput = document.getElementById("torrent_file_upload");
+    const torrentFileStatus = document.getElementById("torrentFileStatus");
 
     let gamesCollection = [];
     let outputArrayMode = false;
     let uploadedTorrent = {
-      torrentFileName: "",
-      torrentFileSize: "",
-      torrentFile: ""
+      fileName: "",
+      fileDataUrl: ""
     };
 
     function escapeAttr(str = "") {
       return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-    }
-
-    function formatBytes(bytes) {
-      if (!bytes && bytes !== 0) return "";
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-    }
-
-    function updateTorrentMetaDisplay() {
-      if (uploadedTorrent.torrentFileName) {
-        torrentFileMetaEl.textContent = `Uploaded: ${uploadedTorrent.torrentFileName}${uploadedTorrent.torrentFileSize ? ` (${uploadedTorrent.torrentFileSize})` : ""}`;
-      } else {
-        torrentFileMetaEl.textContent = "No .torrent file uploaded.";
-      }
     }
 
     function createPartRow(label = "", url = "") {
@@ -774,6 +774,7 @@ Launch the game from the desktop shortcut.</textarea>
         price: document.getElementById("price").value.trim(),
         badge: document.getElementById("badge").value.trim(),
         image: document.getElementById("image").value.trim(),
+        backgroundImage: document.getElementById("bgImage").value.trim(),
         screenshots,
         description: document.getElementById("description").value.trim(),
         requirements: {
@@ -786,9 +787,8 @@ Launch the game from the desktop shortcut.</textarea>
         downloads: {
           direct: directUrl ? [{ host: directHost, url: directUrl, size: sizeVal }] : [],
           torrent: {
-            torrentFileName: uploadedTorrent.torrentFileName,
-            torrentFileSize: uploadedTorrent.torrentFileSize,
-            torrentFile: uploadedTorrent.torrentFile,
+            fileName: uploadedTorrent.fileName,
+            fileDataUrl: uploadedTorrent.fileDataUrl,
             seeders: document.getElementById("torrent_seeders").value.trim()
           },
           parts
@@ -811,6 +811,7 @@ Launch the game from the desktop shortcut.</textarea>
       document.getElementById("price").value = data.price ?? "Free";
       document.getElementById("badge").value = data.badge ?? "";
       document.getElementById("image").value = data.image ?? "";
+      document.getElementById("bgImage").value = data.backgroundImage ?? "";
 
       const shots = Array.isArray(data.screenshots) ? data.screenshots : [];
       document.getElementById("shot1").value = shots[0] || "";
@@ -832,12 +833,13 @@ Launch the game from the desktop shortcut.</textarea>
       document.getElementById("direct_url").value = firstDirect.url || "";
 
       uploadedTorrent = {
-        torrentFileName: dl.torrent?.torrentFileName || "",
-        torrentFileSize: dl.torrent?.torrentFileSize || "",
-        torrentFile: dl.torrent?.torrentFile || ""
+        fileName: dl.torrent?.fileName || "",
+        fileDataUrl: dl.torrent?.fileDataUrl || ""
       };
-      torrentFileInputEl.value = "";
-      updateTorrentMetaDisplay();
+      torrentFileStatus.textContent = uploadedTorrent.fileName
+        ? `Uploaded file: ${uploadedTorrent.fileName}`
+        : "No .torrent file uploaded yet.";
+
       document.getElementById("torrent_seeders").value = dl.torrent?.seeders || "High Speed";
 
       partsListEl.innerHTML = "";
@@ -852,9 +854,19 @@ Launch the game from the desktop shortcut.</textarea>
 
     function updatePreview(game) {
       setThumb("coverThumb", game.image, "Cover");
+      setThumb("bgThumb", game.backgroundImage, "BG");
       setThumb("shot1Thumb", game.screenshots[0], "Shot 1");
       setThumb("shot2Thumb", game.screenshots[1], "Shot 2");
       setThumb("shot3Thumb", game.screenshots[2], "Shot 3");
+
+      const bannerEl = document.getElementById("prevBanner");
+      if (game.backgroundImage) {
+        bannerEl.style.backgroundImage = `url("${escapeAttr(game.backgroundImage)}")`;
+        bannerEl.classList.add("has-bg");
+      } else {
+        bannerEl.style.backgroundImage = "";
+        bannerEl.classList.remove("has-bg");
+      }
 
       document.getElementById("prevTitle").textContent = game.title || "Untitled Game";
       document.getElementById("prevBadge").textContent = game.badge || "GAME";
@@ -902,12 +914,12 @@ Launch the game from the desktop shortcut.</textarea>
         linksContainer.appendChild(a);
       }
 
-      if (game.downloads.torrent && game.downloads.torrent.torrentFile) {
+      if (game.downloads.torrent && game.downloads.torrent.fileName) {
         const t = document.createElement("a");
         t.className = "link-pill torrent";
-        t.href = game.downloads.torrent.torrentFile;
-        t.download = game.downloads.torrent.torrentFileName || "game.torrent";
-        t.textContent = `Torrent File: ${game.downloads.torrent.torrentFileName || "game.torrent"}`;
+        t.href = game.downloads.torrent.fileDataUrl || "#";
+        t.download = game.downloads.torrent.fileName;
+        t.textContent = `Torrent File: ${game.downloads.torrent.fileName} (${game.downloads.torrent.seeders || "P2P"})`;
         linksContainer.appendChild(t);
       }
 
@@ -945,6 +957,7 @@ Launch the game from the desktop shortcut.</textarea>
         price: "Free",
         badge: "UPDATED",
         image: "",
+        backgroundImage: "",
         screenshots: ["", "", ""],
         description: "Open-world action-adventure game set in Los Santos and Blaine County.",
         requirements: {
@@ -957,9 +970,8 @@ Launch the game from the desktop shortcut.</textarea>
         downloads: {
           direct: [{ host: "Direct Download", url: "", size: "112 GB" }],
           torrent: {
-            torrentFileName: "",
-            torrentFileSize: "",
-            torrentFile: "",
+            fileName: "",
+            fileDataUrl: "",
             seeders: "High Speed"
           },
           parts: []
@@ -972,32 +984,19 @@ Launch the game from the desktop shortcut.</textarea>
       });
     }
 
-    torrentFileInputEl.addEventListener("change", (e) => {
+    torrentFileInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = () => {
         uploadedTorrent = {
-          torrentFileName: file.name,
-          torrentFileSize: formatBytes(file.size),
-          torrentFile: typeof reader.result === "string" ? reader.result : ""
+          fileName: file.name,
+          fileDataUrl: typeof reader.result === "string" ? reader.result : ""
         };
-        updateTorrentMetaDisplay();
+        torrentFileStatus.textContent = `Uploaded file: ${file.name}`;
         updateAll();
       };
       reader.readAsDataURL(file);
-    });
-
-    document.getElementById("clearTorrentFileBtn").addEventListener("click", () => {
-      uploadedTorrent = {
-        torrentFileName: "",
-        torrentFileSize: "",
-        torrentFile: ""
-      };
-      torrentFileInputEl.value = "";
-      updateTorrentMetaDisplay();
-      updateAll();
     });
 
     document.querySelectorAll("#gameForm input, #gameForm select, #gameForm textarea").forEach((el) => {
@@ -1012,12 +1011,8 @@ Launch the game from the desktop shortcut.</textarea>
     document.getElementById("clearFormBtn").addEventListener("click", () => {
       document.getElementById("gameForm").reset();
       partsListEl.innerHTML = "";
-      uploadedTorrent = {
-        torrentFileName: "",
-        torrentFileSize: "",
-        torrentFile: ""
-      };
-      updateTorrentMetaDisplay();
+      uploadedTorrent = { fileName: "", fileDataUrl: "" };
+      torrentFileStatus.textContent = "No .torrent file uploaded yet.";
       updateAll();
     });
 
