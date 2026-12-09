@@ -1,1 +1,1 @@
-# SquadGaminTZ
+# SquadGamingTZ
