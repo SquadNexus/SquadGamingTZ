@@ -1,53 +1,231 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SquadGames — Free & Modded PC & Android Games</title>
-  <link rel="stylesheet" href="./style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SquadGamingTZ | PC, PS5 &amp; Mobile Games Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="navbar">
-    <div class="nav-inner">
-      <a href="./index.html" class="logo">SQUAD<span>GAMES</span></a>
-      <nav class="nav-links">
-        <a href="./index.html" class="active">All Games</a>
-        <a href="./index.html?platform=PC">PC Games</a>
-        <a href="./index.html?platform=Android">Android</a>
-        <a href="./index.html?genre=Turn-Based">Turn-Based</a>
-        <a href="./admin.html">+ Add Game</a>
-      </nav>
-      <div class="search-box">
-        <input type="search" id="searchInput" placeholder="Search games, genres, versions..." />
-      </div>
+
+    <!-- SquadGamingTZ Header with Custom Gaming Logo -->
+    <header class="sg-header">
+        <div class="sg-header-inner">
+            <div class="sg-brand-group">
+                <details class="ank-menu">
+                    <summary aria-label="Open navigation"><i class="fa-solid fa-bars"></i></summary>
+                    <div class="ank-menu-panel">
+                        <a href="index.html">All Games</a>
+                        <a href="index.html#trending-games">Featured</a>
+                        <a href="index.html?category=pc">PC Games</a>
+                        <a href="index.html?category=mobile">Mobile Games</a>
+                        <a href="index.html?filter=favorites">Favorites</a>
+                        <a href="download.html">Downloads</a>
+                    </div>
+                </details>
+
+                <a href="index.html" class="sg-brand-link" aria-label="SquadGamingTZ Home">
+                    <img src="images/squadgamingtz-logo.jpg" alt="SquadGamingTZ Logo" class="sg-logo-img">
+                    <span class="sg-brand-text">
+                        <span class="sg-brand-name">Squad<span class="brand-gaming">Gaming</span><span class="brand-tz">TZ</span></span>
+                        <span class="sg-brand-sub">PC &bull; PS5 &bull; Mobile</span>
+                    </span>
+                </a>
+            </div>
+
+            <nav class="sg-nav" aria-label="Primary navigation">
+                <a href="index.html" class="sg-nav-item active" id="nav-all">All Games</a>
+                <a href="index.html#trending-games" class="sg-nav-item">Featured</a>
+                <a href="index.html?category=pc" class="sg-nav-item">PC Games</a>
+                <a href="index.html?category=mobile" class="sg-nav-item">Mobile</a>
+                <a href="index.html?filter=favorites" class="sg-nav-item" id="nav-favs">Favorites</a>
+                <a href="download.html" class="sg-nav-item">Downloads</a>
+            </nav>
+
+            <div class="sg-header-actions">
+                <div class="portal-search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="gameSearchInput" placeholder="Search games..." aria-label="Search games">
+                </div>
+
+                <a href="index.html?filter=favorites" class="sg-icon-btn" title="Saved Favorites" aria-label="Saved Favorites">
+                    <i class="fa-solid fa-heart" style="color:#f43f5e;"></i>
+                    <span class="fav-count-dot" id="headerFavCount">0</span>
+                </a>
+
+                <div id="sgAuthSlot" style="display:flex; align-items:center; gap:8px;"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-full-container">
+
+        <!-- Gaming Hardware Showcase Banner (PS5, Controller, PC, CPU) -->
+        <section class="hardware-showcase-banner" aria-label="Gaming platform highlights">
+            <div class="hardware-banner-copy">
+                <span class="hardware-pill"><i class="fa-solid fa-microchip"></i> Next-Gen Gaming Hub</span>
+                <h2>Welcome to SquadGamingTZ</h2>
+                <p>Explore PC titles, PlayStation &amp; console classics, and Android games with fast download links, screenshots, and clean setup guides.</p>
+                <div class="hardware-gear-tags">
+                    <span class="gear-chip"><i class="fa-brands fa-playstation" style="color:#38bdf8;"></i> PS5 &amp; Console</span>
+                    <span class="gear-chip"><i class="fa-solid fa-gamepad" style="color:#ff9500;"></i> DualSense / Controller</span>
+                    <span class="gear-chip"><i class="fa-solid fa-desktop" style="color:#10b981;"></i> Gaming PC</span>
+                    <span class="gear-chip"><i class="fa-solid fa-microchip" style="color:#a855f7;"></i> CPU &amp; Specs Ready</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trust Highlights Strip -->
+        <div class="trust-bar">
+            <div class="trust-item"><i class="fa-solid fa-shield-halved" style="color:#10b981;"></i> Verified Clean Links</div>
+            <div class="trust-item"><i class="fa-solid fa-bolt" style="color:#38bdf8;"></i> Direct &amp; Multi-Part Downloads</div>
+            <div class="trust-item"><i class="fa-solid fa-gamepad" style="color:#ff9500;"></i> PC, Console &amp; Android</div>
+            <div class="trust-item"><i class="fa-solid fa-headset" style="color:#a855f7;"></i> Community Reviews &amp; Support</div>
+        </div>
+
+        <!-- Featured Games Hero Carousel -->
+        <section class="featured-games-section" id="trending-games" aria-label="Featured games">
+            <div class="featured-hero-slider" id="featuredHeroSlider" aria-roledescription="carousel">
+                <img id="heroSliderImg" class="featured-hero-image" src="images/hardware-banner.svg" alt="Featured game artwork">
+                <div class="featured-hero-overlay"></div>
+                <div class="featured-hero-content">
+                    <span class="featured-hero-label"><i class="fa-solid fa-crown"></i> Featured Game <span id="heroSliderPosition"></span></span>
+                    <h1 id="heroSliderTitle">Featured Games</h1>
+                    <p id="heroSliderDescription">Explore our top featured PC, console, and mobile games.</p>
+                    <div class="featured-hero-meta">
+                        <span id="heroSliderPlatform">PC</span>
+                        <span id="heroSliderCategory">Action</span>
+                        <strong id="heroSliderPrice">FREE</strong>
+                    </div>
+                    <div class="featured-hero-actions">
+                        <a id="heroSliderCta" class="featured-hero-primary" href="details.html">View Game <i class="fa-solid fa-arrow-right"></i></a>
+                        <a id="heroSliderDownload" class="featured-hero-secondary" href="download.html"><i class="fa-solid fa-download"></i> Download</a>
+                    </div>
+                </div>
+                <div class="featured-hero-bottom">
+                    <div class="featured-hero-progress"><span id="heroSliderProgress"></span></div>
+                    <div class="featured-hero-dots" id="heroSliderDots" aria-label="Choose featured game"></div>
+                    <div class="featured-hero-arrows">
+                        <button type="button" aria-label="Previous featured game" onclick="moveFeaturedSlide(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button type="button" aria-label="Next featured game" onclick="moveFeaturedSlide(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Browse by Category -->
+        <section class="genre-browser" aria-labelledby="genreBrowserTitle">
+            <div class="genre-browser-heading">
+                <h3 id="genreBrowserTitle"><i class="fa-solid fa-tags" style="color:#38bdf8; margin-right:6px;"></i> Browse by Category</h3>
+                <a href="index.html#games-grid-section">View all games <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="genre-chip-list">
+                <a href="index.html#games-grid-section"><i class="fa-solid fa-layer-group"></i> All Games</a>
+                <a href="index.html?category=pc"><i class="fa-solid fa-desktop"></i> PC Games</a>
+                <a href="index.html?category=mobile"><i class="fa-solid fa-mobile-screen"></i> Mobile Games</a>
+                <a href="index.html?category=Simulation"><i class="fa-solid fa-truck-fast"></i> Simulation</a>
+                <a href="index.html?category=Action"><i class="fa-solid fa-bolt"></i> Action</a>
+                <a href="index.html?category=Racing"><i class="fa-solid fa-flag-checkered"></i> Racing</a>
+                <a href="index.html?category=Adventure"><i class="fa-solid fa-compass"></i> Adventure</a>
+                <a href="index.html?category=Shooting"><i class="fa-solid fa-crosshairs"></i> Shooting</a>
+                <a href="index.html?category=Open%20World"><i class="fa-solid fa-earth-africa"></i> Open World</a>
+            </div>
+        </section>
+
+        <!-- PungaGames Style 2-Column Layout: Catalog Grid + Popular Sidebar -->
+        <div class="punga-layout">
+            <section id="games-grid-section">
+                <div class="catalog-heading-row">
+                    <h3 id="catalogSectionTitle" class="section-title"><i class="fa-solid fa-gamepad" style="color:#38bdf8;"></i> All Games</h3>
+                    <button id="categoryBackButton" class="category-back-button" type="button" onclick="returnToPreviousPage()" style="display:none">
+                        <i class="fa-solid fa-arrow-left"></i> Back
+                    </button>
+                </div>
+
+                <div id="games-grid" class="full-game-grid">
+                    <div class="loading-state" style="grid-column: 1 / -1; text-align: center; padding: 50px;">
+                        <p style="color: #94a3b8;">Loading games...</p>
+                    </div>
+                </div>
+
+                <div class="catalog-expand-wrapper" id="catalogExpandWrapper" style="display:none;">
+                    <button id="toggleCatalogBtn" class="btn-show-more" onclick="toggleGameCatalog()">
+                        <i class="fa-solid fa-angles-down"></i> Show More Games
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Sidebar (PungaGames / ApunKaGames Style) -->
+            <aside class="portal-sidebar" aria-label="Popular games and quick tips">
+                <div class="sidebar-card">
+                    <h3><i class="fa-solid fa-fire" style="color:#ff9500;"></i> Popular Games</h3>
+                    <div id="popularPostsTextList" class="popular-text-list"></div>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3><i class="fa-solid fa-microchip" style="color:#38bdf8;"></i> Gaming Hardware Tip</h3>
+                    <p style="margin:0; font-size:0.8rem; color:var(--text-secondary); line-height:1.55;">
+                        Check each game's <strong>System Requirements</strong> on the Details page to match your CPU, RAM, and GPU before downloading large PC archives.
+                    </p>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3><i class="fa-solid fa-download" style="color:#10b981;"></i> Quick Download Guide</h3>
+                    <ul class="footer-guide-list">
+                        <li><i class="fa-solid fa-check" style="color:#10b981;"></i> Click <strong>Download</strong> on any game to open the Download Center.</li>
+                        <li><i class="fa-solid fa-check" style="color:#10b981;"></i> For multi-part games, grab all parts in order before extracting.</li>
+                        <li><i class="fa-solid fa-check" style="color:#10b981;"></i> Use the <strong>Heart</strong> icon to save games to Favorites.</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Footer -->
+        <footer class="portal-professional-footer">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3><i class="fa-solid fa-gamepad" style="color:#38bdf8; margin-right:8px;"></i> SquadGamingTZ</h3>
+                    <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.6; margin:0 0 10px;">
+                        Your hub for PC games, console titles, and Android games with organized download links and detailed specs.
+                    </p>
+                </div>
+
+                <div class="footer-col">
+                    <h3><i class="fa-solid fa-compass" style="color:#ff9500; margin-right:8px;"></i> Quick Links</h3>
+                    <ul class="footer-guide-list">
+                        <li><a href="index.html">All Games</a></li>
+                        <li><a href="index.html?category=pc">PC Games</a></li>
+                        <li><a href="index.html?category=mobile">Mobile Games</a></li>
+                        <li><a href="download.html">Download Center</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3><i class="fa-solid fa-headset" style="color:#10b981; margin-right:8px;"></i> Support</h3>
+                    <ul class="footer-guide-list">
+                        <li><i class="fa-solid fa-angle-right"></i> WhatsApp Support: <strong>+255 692 752 060</strong></li>
+                        <li><i class="fa-solid fa-angle-right"></i> Payments supported via Selar, M-Pesa, Tigo Pesa &amp; Airtel Money.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom-bar">
+                <span>&copy; SquadGamingTZ. All rights reserved.</span>
+                <a href="https://wa.me/255692752060?text=Hello%20SquadGamingTZ" target="_blank" rel="noopener" style="color:#25d366; font-weight:700;">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp Support
+                </a>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Fullscreen Image Modal -->
+    <div id="fullscreen-overlay" class="fullscreen-overlay" onclick="closeFullScreen()">
+        <span class="fullscreen-close">&times;</span>
+        <img id="fullscreen-img" class="fullscreen-img" src="" alt="Fullscreen View">
     </div>
-  </header>
 
-  <main class="container">
-    <div class="page-header">
-      <h1 id="catalogHeading">Browse <span>All Games</span></h1>
-      <div class="count-badge" id="gamesCount">0 Games</div>
-    </div>
-
-    <div class="genre-bar" id="genreBar">
-      <button type="button" class="genre-pill active" data-genre="All">All</button>
-      <button type="button" class="genre-pill" data-genre="Turn-Based">Turn-Based</button>
-      <button type="button" class="genre-pill" data-genre="Action">Action</button>
-      <button type="button" class="genre-pill" data-genre="Open World">Open World</button>
-      <button type="button" class="genre-pill" data-genre="RPG">RPG</button>
-      <button type="button" class="genre-pill" data-genre="Strategy">Strategy</button>
-      <button type="button" class="genre-pill" data-genre="Racing">Racing</button>
-      <button type="button" class="genre-pill" data-genre="Simulation">Simulation</button>
-      <button type="button" class="genre-pill" data-genre="Sports">Sports</button>
-    </div>
-
-    <section class="games-grid" id="gamesGrid"></section>
-  </main>
-
-  <footer>
-    <div class="container">SquadGames Store — Powered by games.json</div>
-  </footer>
-
-  <script src="./script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
