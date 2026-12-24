@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Game Entry — SquadGamingTZ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-container {
+            max-width: 720px;
+            margin: 30px auto 60px;
+            background: var(--bg-surface);
+            padding: 28px;
+            border-radius: 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: #070d18;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.88rem;
+        }
+        .shots-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        textarea.json-output {
+            width: 100%;
+            height: 210px;
+            font-family: ui-monospace, monospace;
+            font-size: 0.8rem;
+            background: #050a14;
+            color: #7dd3fc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        @media (max-width: 640px) {
+            .form-grid, .shots-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="sg-header">
+        <div class="sg-header-inner">
+            <a href="index.html" class="sg-brand-link">
+                <img src="images/squadgamingtz-logo.jpg" alt="SquadGamingTZ Logo" class="sg-logo-img">
+                <span class="sg-brand-text">
+                    <span class="sg-brand-name">Squad<span class="brand-gaming">Gaming</span><span class="brand-tz">TZ</span></span>
+                    <span class="sg-brand-sub">Quick Entry Builder</span>
+                </span>
+            </a>
+            <a href="index.html" class="btn-details" style="padding:8px 13px; font-size:0.8rem;"><i class="fa-solid fa-arrow-left"></i> Back to Store</a>
+        </div>
+    </header>
+
+    <main class="main-full-container">
+        <div class="admin-container">
+            <h1 style="margin:0 0 6px; font-size:1.45rem;">Add New Game Entry</h1>
+            <p style="margin:0 0 18px; color:var(--text-muted); font-size:0.85rem;">Fill in the quick fields below and paste the generated JSON into <code>games.json</code>.</p>
+
+            <form id="game-form" class="form-grid">
+                <div class="form-group">
+                    <label for="id">Game ID (next number, e.g. 61)</label>
+                    <input type="text" id="id" placeholder="61" required>
+                </div>
+                <div class="form-group">
+                    <label for="title">Game Title</label>
+                    <input type="text" id="title" placeholder="e.g. Need for Speed Hot Pursuit" required>
+                </div>
+                <div class="form-group">
+                    <label for="platform">Platform</label>
+                    <select id="platform">
+                        <option value="PC">PC</option>
+                        <option value="PlayStation 5">PlayStation 5</option>
+                        <option value="Android">Android</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="size">File Size</label>
+                    <input type="text" id="size" placeholder="e.g. 7.3 GB">
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <input type="text" id="category" placeholder="e.g. Racing, Action" required>
+                </div>
+                <div class="form-group">
+                    <label for="price">Price</label>
+                    <input type="text" id="price" value="FREE" required>
+                </div>
+                <div class="form-group">
+                    <label for="image">Front Cover Path</label>
+                    <input type="text" id="image" placeholder="images/game-cover.jpg" required>
+                </div>
+                <div class="form-group">
+                    <label for="heroImage">Banner Image Path (optional)</label>
+                    <input type="text" id="heroImage" placeholder="images/game-banner.jpg">
+                </div>
+                <div class="form-group full">
+                    <label>3 Screenshots</label>
+                    <div class="shots-row">
+                        <input type="text" id="shot1" placeholder="images/shot1.jpg">
+                        <input type="text" id="shot2" placeholder="images/shot2.jpg">
+                        <input type="text" id="shot3" placeholder="images/shot3.jpg">
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="2" placeholder="Short summary of the game..." required></textarea>
+                </div>
+                <div class="form-group full">
+                    <label for="requirements">System Requirements</label>
+                    <input type="text" id="requirements" placeholder="OS: Windows 10<br>RAM: 8 GB<br>Storage: 10 GB">
+                </div>
+                <div class="form-group full">
+                    <label for="downloadUrl">Download Link (or Part links separated by new lines)</label>
+                    <textarea id="downloadUrl" rows="2" placeholder="https://... (paste 1 link or multiple lines for Part 1, Part 2...)"></textarea>
+                </div>
+                <div class="form-group full">
+                    <button type="button" class="portal-btn" style="width:100%; justify-content:center;" onclick="generateGameJSON()">
+                        <i class="fa-solid fa-code"></i> Generate Game JSON
+                    </button>
+                </div>
+            </form>
+
+            <div style="margin-top:20px;">
+                <label style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">Generated JSON (copy into games.json):</label>
+                <textarea id="json-output" class="json-output" readonly></textarea>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function generateGameJSON() {
+            const id = document.getElementById("id").value.trim() || "61";
+            const title = document.getElementById("title").value.trim();
+            const platform = document.getElementById("platform").value;
+            const size = document.getElementById("size").value.trim();
+            const category = document.getElementById("category").value.trim();
+            const price = document.getElementById("price").value.trim() || "FREE";
+            const image = document.getElementById("image").value.trim();
+            const heroImage = document.getElementById("heroImage").value.trim();
+            const screenshots = [
+                document.getElementById("shot1").value.trim(),
+                document.getElementById("shot2").value.trim(),
+                document.getElementById("shot3").value.trim()
+            ].filter(Boolean);
+            const description = document.getElementById("description").value.trim();
+            const requirements = document.getElementById("requirements").value.trim();
+            const rawLinks = document.getElementById("downloadUrl").value
+                .split("\n")
+                .map((s) => s.trim())
+                .filter(Boolean);
+
+            const entry = { id, title, platform, category, description, requirements, price, image };
+            if (size) entry.size = size;
+            if (heroImage) entry.heroImage = heroImage;
+            if (screenshots.length) entry.screenshots = screenshots;
+
+            if (rawLinks.length > 1) {
+                entry.downloadParts = rawLinks.map((url, idx) => ({ name: `Part ${idx + 1}`, url }));
+            } else if (rawLinks.length === 1) {
+                entry.downloadUrl = rawLinks[0];
+            }
+
+            document.getElementById("json-output").value = JSON.stringify(entry, null, 2) + ",";
+        }
+    </script>
+</body>
+</html>
