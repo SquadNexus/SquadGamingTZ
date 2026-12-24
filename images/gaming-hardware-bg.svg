@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <radialGradient id="bgGlow1" cx="20%" cy="25%" r="45%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#070d18" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bgGlow2" cx="82%" cy="68%" r="48%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#070d18" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="techGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(56,189,248,0.06)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1440" height="900" fill="#070d18"/>
+  <rect width="1440" height="900" fill="url(#techGrid)"/>
+  <rect width="1440" height="900" fill="url(#bgGlow1)"/>
+  <rect width="1440" height="900" fill="url(#bgGlow2)"/>
+
+  <!-- PlayStation 5 Console Silhouette (Top Left) -->
+  <g transform="translate(80, 95)" opacity="0.22">
+    <path d="M 55 15 C 85 0, 125 0, 145 15 L 138 280 L 48 280 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+    <path d="M 75 22 L 122 22 L 118 280 L 72 280 Z" fill="#090d16"/>
+    <line x1="74" y1="26" x2="71" y2="275" stroke="#38bdf8" stroke-width="3"/>
+    <line x1="121" y1="26" x2="117" y2="275" stroke="#38bdf8" stroke-width="3"/>
+    <ellipse cx="95" cy="285" rx="68" ry="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  </g>
+
+  <!-- DualSense PS Controller (Center-Right Top) -->
+  <g transform="translate(960, 110) rotate(-10)" opacity="0.24">
+    <path d="M 60 70 C 80 35, 220 35, 240 70 L 285 165 C 295 195, 260 220, 235 195 L 200 148 L 100 148 L 65 195 C 40 220, 5 195, 15 165 Z" fill="#111827" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="115" y="65" width="70" height="44" rx="8" fill="#070d18" stroke="#38bdf8" stroke-width="2"/>
+    <circle cx="110" cy="128" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <circle cx="190" cy="128" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <!-- D-Pad -->
+    <path d="M 64 90 h12 v-12 h12 v12 h12 v12 h-12 v12 h-12 v-12 h-12 z" fill="#38bdf8" opacity="0.7"/>
+    <!-- PlayStation Face Symbols -->
+    <circle cx="228" cy="82" r="6" fill="none" stroke="#22c55e" stroke-width="2.5"/>
+    <circle cx="244" cy="96" r="6" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+    <rect x="208" y="90" width="11" height="11" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+    <path d="M 222 114 L 234 114 L 228 103 Z" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+  </g>
+
+  <!-- Gaming PC Tower (Bottom Right) -->
+  <g transform="translate(1110, 480)" opacity="0.22">
+    <rect x="0" y="0" width="210" height="310" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+    <rect x="18" y="18" width="174" height="245" rx="8" fill="#070d18" stroke="#1e293b" stroke-width="2"/>
+    <!-- RGB Fans -->
+    <circle cx="62" cy="70" r="28" fill="none" stroke="#0ea5e9" stroke-width="3"/>
+    <circle cx="62" cy="140" r="28" fill="none" stroke="#f59e0b" stroke-width="3"/>
+    <circle cx="62" cy="210" r="28" fill="none" stroke="#22c55e" stroke-width="3"/>
+    <!-- GPU Block -->
+    <rect x="105" y="135" width="76" height="28" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <line x1="114" y1="149" x2="172" y2="149" stroke="#f59e0b" stroke-width="3"/>
+  </g>
+
+  <!-- CPU Processor Chip (Bottom Left) -->
+  <g transform="translate(130, 560)" opacity="0.24">
+    <rect x="24" y="24" width="172" height="172" rx="16" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+    <rect x="52" y="52" width="116" height="116" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+    <text x="110" y="106" font-family="Arial, sans-serif" font-size="22" font-weight="900" fill="#38bdf8" text-anchor="middle">CPU</text>
+    <text x="110" y="132" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#f59e0b" text-anchor="middle">GAMING CORE</text>
+    <!-- Pins -->
+    <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">
+      <line x1="48" y1="8" x2="48" y2="20"/>
+      <line x1="78" y1="8" x2="78" y2="20"/>
+      <line x1="110" y1="8" x2="110" y2="20"/>
+      <line x1="142" y1="8" x2="142" y2="20"/>
+      <line x1="172" y1="8" x2="172" y2="20"/>
+      <line x1="48" y1="200" x2="48" y2="212"/>
+      <line x1="78" y1="200" x2="78" y2="212"/>
+      <line x1="110" y1="200" x2="110" y2="212"/>
+      <line x1="142" y1="200" x2="142" y2="212"/>
+      <line x1="172" y1="200" x2="172" y2="212"/>
+      <line x1="8" y1="48" x2="20" y2="48"/>
+      <line x1="8" y1="88" x2="20" y2="88"/>
+      <line x1="8" y1="130" x2="20" y2="130"/>
+      <line x1="8" y1="172" x2="20" y2="172"/>
+      <line x1="200" y1="48" x2="212" y2="48"/>
+      <line x1="200" y1="88" x2="212" y2="88"/>
+      <line x1="200" y1="130" x2="212" y2="130"/>
+      <line x1="200" y1="172" x2="212" y2="172"/>
+    </g>
+  </g>
+
+  <!-- Gaming Headset (Center Bottom) -->
+  <g transform="translate(615, 620)" opacity="0.18">
+    <path d="M 30 110 C 30 30, 170 30, 170 110" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+    <rect x="14" y="100" width="32" height="62" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="154" y="100" width="32" height="62" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+    <path d="M 36 156 Q 60 185 102 182" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>
