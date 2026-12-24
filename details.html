@@ -1,654 +1,623 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Details — SquadGames</title>
-  <link rel="stylesheet" href="./style.css" />
-  <style>
-    .bg-backdrop {
-      position: fixed;
-      inset: 0;
-      background-size: cover;
-      background-position: center top;
-      filter: blur(22px) saturate(1.2) brightness(0.24);
-      transform: scale(1.1);
-      z-index: -1;
-      pointer-events: none;
-    }
-
-    .bg-scrim {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(9, 13, 22, 0.55) 0%, rgba(9, 13, 22, 0.94) 55%, #090d16 100%);
-      z-index: -1;
-      pointer-events: none;
-    }
-
-    .hero-panel {
-      position: relative;
-      margin-top: 24px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .hero-banner-bg {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
-      opacity: 0.22;
-      filter: blur(4px);
-      pointer-events: none;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: 235px 1fr;
-      gap: 24px;
-      padding: 24px;
-      background: linear-gradient(90deg, rgba(10, 15, 26, 0.94) 0%, rgba(10, 15, 26, 0.78) 65%, rgba(10, 15, 26, 0.9) 100%);
-    }
-
-    @media (max-width: 820px) {
-      .hero-content {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .poster-col {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .hero-poster {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #0b101c;
-    }
-
-    .side-meta-box {
-      background: rgba(16, 23, 38, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 0.78rem;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .side-meta-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      color: var(--muted);
-    }
-
-    .side-meta-row strong {
-      color: var(--text);
-      text-align: right;
-    }
-
-    .game-title-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .game-title-row h1 {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .status-chip {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      text-transform: uppercase;
-    }
-
-    .info-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .info-strip span strong {
-      color: var(--text);
-    }
-
-    .genre-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin: 12px 0 16px;
-    }
-
-    .genre-chip {
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 4px 11px;
-      border-radius: 6px;
-      background: rgba(22, 32, 51, 0.9);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .genre-chip:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    .dl-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .btn-direct {
-      background: var(--emerald);
-      color: #03150e;
-      padding: 11px 18px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-torrent {
-      background: var(--violet);
-      color: #ffffff;
-      padding: 11px 18px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-mirror {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 11px 15px;
-      border-radius: 9px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .section-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-top: 18px;
-    }
-
-    .section-heading {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .about-text {
-      color: #cbd5e1;
-      font-size: 0.92rem;
-      line-height: 1.65;
-    }
-
-    .shots-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 720px) {
-      .shots-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .shot-thumb {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease;
-    }
-
-    .shot-thumb:hover {
-      transform: scale(1.02);
-      border-color: var(--cyan);
-    }
-
-    .two-col-panels {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 18px;
-      margin-top: 18px;
-    }
-
-    @media (max-width: 860px) {
-      .two-col-panels {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .install-steps {
-      padding-left: 18px;
-      color: #cbd5e1;
-      font-size: 0.88rem;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .game-info-table {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      font-size: 0.85rem;
-    }
-
-    .game-info-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 7px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .game-info-line:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .game-info-line span {
-      color: var(--muted);
-    }
-
-    .game-info-line strong {
-      color: var(--text);
-      text-align: right;
-    }
-
-    .similar-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 1024px) {
-      .similar-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 560px) {
-      .similar-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    .similar-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      overflow: hidden;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .similar-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--cyan);
-    }
-
-    .similar-card img {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      object-fit: cover;
-      display: block;
-    }
-
-    .similar-card-title {
-      padding: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .specs-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    @media (max-width: 640px) {
-      .specs-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .spec-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.86rem;
-    }
-
-    .spec-box small {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 2px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    /* Screenshot Lightbox */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 7, 13, 0.9);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
-    }
-
-    .lightbox.open {
-      display: flex;
-    }
-
-    .lightbox img {
-      max-width: min(100%, 1040px);
-      max-height: 85vh;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Details — SquadGamingTZ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bg-backdrop" id="pageBgBlur"></div>
-  <div class="bg-scrim"></div>
 
-  <header class="navbar">
-    <div class="nav-inner">
-      <a href="./index.html" class="logo">SQUAD<span>GAMES</span></a>
-      <nav class="nav-links">
-        <a href="./index.html">All Games</a>
-        <a href="./index.html?platform=PC">PC Games</a>
-        <a href="./index.html?platform=Android">Android</a>
-        <a href="./index.html?genre=Turn-Based">Turn-Based</a>
-      </nav>
+    <!-- SquadGamingTZ Header -->
+    <header class="sg-header">
+        <div class="sg-header-inner">
+            <div class="sg-brand-group">
+                <details class="ank-menu">
+                    <summary aria-label="Open navigation"><i class="fa-solid fa-bars"></i></summary>
+                    <div class="ank-menu-panel">
+                        <a href="index.html">All Games</a>
+                        <a href="index.html?category=pc">PC Games</a>
+                        <a href="index.html?category=mobile">Mobile Games</a>
+                        <a href="index.html?filter=favorites">Favorites</a>
+                        <a href="download.html">Downloads</a>
+                    </div>
+                </details>
+
+                <a href="index.html" class="sg-brand-link" aria-label="SquadGamingTZ Home">
+                    <img src="images/squadgamingtz-logo.jpg" alt="SquadGamingTZ Logo" class="sg-logo-img">
+                    <span class="sg-brand-text">
+                        <span class="sg-brand-name">Squad<span class="brand-gaming">Gaming</span><span class="brand-tz">TZ</span></span>
+                        <span class="sg-brand-sub">PC &bull; PS5 &bull; Mobile</span>
+                    </span>
+                </a>
+            </div>
+
+            <nav class="sg-nav">
+                <a href="index.html" class="sg-nav-item">All Games</a>
+                <a href="index.html?category=pc" class="sg-nav-item">PC Games</a>
+                <a href="index.html?category=mobile" class="sg-nav-item">Mobile</a>
+                <a href="index.html?filter=favorites" class="sg-nav-item">Favorites</a>
+                <a href="download.html" class="sg-nav-item">Downloads</a>
+            </nav>
+
+            <div class="sg-header-actions">
+                <a href="index.html" class="btn-details" style="padding:8px 13px; font-size:0.78rem;">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Store
+                </a>
+                <div id="sgAuthSlot" style="display:flex; align-items:center; gap:8px;"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="details-container">
+        <nav class="details-breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html">Home</a>
+            <span>/</span>
+            <a href="index.html#games-grid-section">All Games</a>
+            <span>/</span>
+            <span id="gameBreadcrumbTitle">Loading game...</span>
+        </nav>
+
+        <!-- Hero Card -->
+        <div class="game-hero-wrapper" id="gameHeroContainer">
+            <div class="loading-state" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                <p style="color: #94a3b8;">Loading game details...</p>
+            </div>
+        </div>
+
+        <nav class="details-section-nav" aria-label="Game page sections">
+            <a href="#gameHeroContainer">Overview</a>
+            <a href="#infoGridSection">Setup &amp; Requirements</a>
+            <a href="#screenshotsGalleryBox">Screenshots</a>
+            <a href="#recommendedSection">Similar Games</a>
+            <a href="#reviewsSection">Comments</a>
+        </nav>
+
+        <!-- Installation & System Requirements -->
+        <div class="info-grid-section" id="infoGridSection" style="display: none;">
+            <div class="content-card-box">
+                <h3><i class="fa-solid fa-circle-info" style="color: #38bdf8;"></i> Installation &amp; Setup Guide</h3>
+                <div style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.65;">
+                    <p style="margin:0 0 10px;"><i class="fa-solid fa-check" style="color: #10b981; margin-right: 6px;"></i> Download all required files or parts from the Download Center.</p>
+                    <p style="margin:0 0 10px;"><i class="fa-solid fa-check" style="color: #10b981; margin-right: 6px;"></i> Extract ZIP / RAR packages cleanly using WinRAR or 7-Zip.</p>
+                    <p style="margin:0 0 10px;"><i class="fa-solid fa-check" style="color: #10b981; margin-right: 6px;"></i> Check your System Requirements on the right before launching.</p>
+                    <div style="background: rgba(14,165,233,0.1); border-left: 3px solid #38bdf8; padding: 10px 12px; border-radius: 6px; margin-top: 12px;">
+                        <b style="color: #7dd3fc;">Hardware Tip:</b> Keep GPU drivers updated and ensure enough free SSD/HDD storage before extracting.
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card-box">
+                <h3><i class="fa-solid fa-microchip" style="color: #ff9500;"></i> System Requirements</h3>
+                <div id="systemRequirementsContent">
+                    <p style="color:#94a3b8; margin:0;">Requirements will appear here when available.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screenshots Gallery -->
+        <div class="screenshots-gallery-box" id="screenshotsGalleryBox" style="display: none;">
+            <h3 style="margin:0 0 6px; font-size:1.08rem; display:flex; align-items:center; gap:9px;">
+                <i class="fa-solid fa-images" style="color: #38bdf8;"></i> Screenshots Gallery
+            </h3>
+            <div class="screenshots-grid" id="screenshotsGridContainer"></div>
+        </div>
+
+        <!-- Recommended / Similar Games -->
+        <div class="content-card-box" id="recommendedSection" style="display: none;">
+            <h3><i class="fa-solid fa-fire" style="color: #ff9500;"></i> Recommended &amp; Similar Games</h3>
+            <div class="recommended-grid" id="recommendedGrid"></div>
+        </div>
+
+        <!-- Comments & Reviews Section -->
+        <div class="comments-section-box" id="reviewsSection">
+            <h3 style="margin:0 0 16px; font-size:1.08rem; display:flex; align-items:center; gap:9px;">
+                <i class="fa-solid fa-comments" style="color: #38bdf8;"></i> Comments &amp; Reviews (<span id="commentsCountLabel">0</span>)
+            </h3>
+
+            <div class="comment-input-box">
+                <div style="display:grid; grid-template-columns: 1fr 160px; gap:10px;">
+                    <input type="text" id="commentAuthorInput" placeholder="Your name...">
+                    <select id="commentRatingSelect" style="background:rgba(7,13,24,0.85); border:1px solid var(--border-color); padding:11px 12px; border-radius:10px; color:#fff;">
+                        <option value="5">★★★★★ (5/5)</option>
+                        <option value="4">★★★★☆ (4/5)</option>
+                        <option value="3">★★★☆☆ (3/5)</option>
+                        <option value="2">★★☆☆☆ (2/5)</option>
+                        <option value="1">★☆☆☆☆ (1/5)</option>
+                    </select>
+                </div>
+                <textarea id="commentTextInput" rows="3" placeholder="Write your comment about this game..."></textarea>
+                <button type="button" class="portal-btn" style="align-self: flex-start; padding: 10px 22px;" onclick="postComment()">
+                    <i class="fa-solid fa-paper-plane"></i> Post Comment
+                </button>
+            </div>
+
+            <div id="commentsListContainer"></div>
+        </div>
+    </main>
+
+    <!-- Report Modal (Requires Sign In) -->
+    <div id="reportModal" class="modal-overlay">
+        <div class="modal-content">
+            <button type="button" onclick="closeReportModal()" style="position:absolute; top:14px; right:14px; background:rgba(255,255,255,0.08); border:none; color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer;">&times;</button>
+            <h3 style="margin:0 0 6px;"><i class="fa-solid fa-flag" style="color:#f59e0b;"></i> Report an Issue</h3>
+            <p id="reportUserNotice" style="margin:0 0 14px; color:#94a3b8; font-size:0.84rem;"></p>
+            <form id="reportForm" style="display:grid; gap:12px;">
+                <select id="reportReason" style="padding:10px 12px; border-radius:8px; border:1px solid var(--border-color); background:#070d18; color:#fff;">
+                    <option value="Broken Download Link">Broken Download Link</option>
+                    <option value="Wrong Images or Description">Wrong Images or Description</option>
+                    <option value="Missing Part">Missing Part</option>
+                    <option value="Other">Other</option>
+                </select>
+                <textarea id="reportDetails" rows="3" placeholder="Extra details (optional)..." style="padding:10px 12px; border-radius:8px; border:1px solid var(--border-color); background:#070d18; color:#fff;"></textarea>
+                <button type="submit" class="portal-btn" style="justify-content:center;">Submit Report</button>
+            </form>
+        </div>
     </div>
-  </header>
 
-  <main class="container" id="detailsRoot" style="padding-bottom: 48px;">
-    <p style="padding: 40px 0; color: var(--muted);">Loading game details...</p>
-  </main>
+    <!-- Fullscreen Lightbox -->
+    <div id="fullscreen-overlay" class="fullscreen-overlay" onclick="if(event.target===this) closeFullScreen();">
+        <span class="fullscreen-close" onclick="closeFullScreen()">&times;</span>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:12px; max-width:92%;">
+            <img id="fullscreen-img" class="fullscreen-img" src="" alt="Fullscreen View">
+            <div id="lightboxControls" style="display:none; gap:12px; align-items:center;">
+                <button type="button" class="btn-details" style="padding:8px 14px;" onclick="stepLightbox(-1)">&lsaquo; Prev</button>
+                <span id="lightboxCounter" style="color:#cbd5e1; font-size:0.85rem; font-weight:700;"></span>
+                <button type="button" class="btn-details" style="padding:8px 14px;" onclick="stepLightbox(1)">Next &rsaquo;</button>
+            </div>
+        </div>
+    </div>
 
-  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
-    <img id="lightboxImg" src="" alt="Full screenshot" onclick="event.stopPropagation()" />
-  </div>
+    <script>
+        let currentGameData = null;
+        let allGamesCatalog = [];
+        let lightboxList = [];
+        let lightboxIdx = 0;
 
-  <footer>
-    <div class="container">SquadGames Store — Powered by games.json</div>
-  </footer>
+        // Shared local Auth + Toast helpers (matching index.html)
+        const USERS_KEY = "sg_users";
+        const SESSION_KEY = "sg_current_user";
+        let pendingAuthCb = null;
 
-  <script>
-    const FALLBACK_IMG = "./assets/placeholder.jpg";
-
-    function escapeHtml(str = "") {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function openLightbox(url) {
-      const box = document.getElementById("lightbox");
-      const img = document.getElementById("lightboxImg");
-      img.src = url;
-      box.classList.add("open");
-    }
-
-    async function renderDetailsPage() {
-      const root = document.getElementById("detailsRoot");
-      const bgBlur = document.getElementById("pageBgBlur");
-      const params = new URLSearchParams(window.location.search);
-      const targetId = params.get("id");
-
-      try {
-        const res = await fetch("./games.json");
-        if (!res.ok) throw new Error("Failed to load games.json");
-        const raw = await res.json();
-        const games = Array.isArray(raw) ? raw : [raw];
-
-        const game = games.find((g) => String(g.id) === String(targetId)) || games[0];
-        if (!game) {
-          root.innerHTML = `<p style="padding:40px 0;">No game found.</p>`;
-          return;
+        function getLocal(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+        function setLocal(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+        }
+        function getCurrentUser() { return getLocal(SESSION_KEY, null); }
+        function showToast(msg) {
+            let el = document.getElementById("sgToast");
+            if (!el) {
+                el = document.createElement("div");
+                el.id = "sgToast";
+                el.className = "sg-toast";
+                document.body.appendChild(el);
+            }
+            el.textContent = msg;
+            el.classList.add("show");
+            clearTimeout(window.__sgToastTimer);
+            window.__sgToastTimer = setTimeout(() => el.classList.remove("show"), 2600);
         }
 
-        document.title = `${game.title || "Game"} — SquadGames`;
+        function ensureAuthModal() {
+            if (document.getElementById("sgAuthModal")) return;
+            const modal = document.createElement("div");
+            modal.id = "sgAuthModal";
+            modal.className = "modal-overlay";
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width:410px;">
+                    <button type="button" id="sgAuthClose" style="position:absolute; top:14px; right:14px; background:rgba(255,255,255,0.08); border:none; color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer;">&times;</button>
+                    <h3 id="sgAuthTitle" style="margin:0 0 8px; font-size:1.15rem;">Sign in to SquadGamingTZ</h3>
+                    <p id="sgAuthNotice" style="display:none; margin:0 0 12px; padding:9px 12px; border-radius:8px; background:rgba(14,165,233,0.14); border:1px solid rgba(56,189,248,0.35); color:#bae6fd; font-size:0.82rem;"></p>
+                    <div style="display:flex; gap:6px; margin-bottom:14px; background:#070d18; padding:4px; border-radius:8px;">
+                        <button type="button" class="sg-auth-tab active" data-mode="signin" style="flex:1; padding:8px; border:none; border-radius:6px; background:#0ea5e9; color:#fff; font-weight:700; cursor:pointer;">Sign in</button>
+                        <button type="button" class="sg-auth-tab" data-mode="signup" style="flex:1; padding:8px; border:none; border-radius:6px; background:transparent; color:#94a3b8; font-weight:700; cursor:pointer;">Sign up</button>
+                    </div>
+                    <form id="sgAuthForm" style="display:grid; gap:12px;">
+                        <input type="text" id="sgAuthUser" placeholder="Username" minlength="2" required style="padding:11px 13px; border-radius:8px; border:1px solid rgba(148,163,184,0.22); background:#070d18; color:#fff;">
+                        <input type="password" id="sgAuthPass" placeholder="Password (min 4 chars)" minlength="4" required style="padding:11px 13px; border-radius:8px; border:1px solid rgba(148,163,184,0.22); background:#070d18; color:#fff;">
+                        <button type="submit" id="sgAuthSubmit" class="portal-btn" style="justify-content:center;">Sign in</button>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
 
-        const poster = (game.image && game.image.trim()) || FALLBACK_IMG;
-        const bgUrl = (game.backgroundImage && game.backgroundImage.trim()) || poster;
-        if (bgBlur) {
-          bgBlur.style.backgroundImage = `url("${bgUrl.replace(/"/g, "%22")}")`;
+            let mode = "signin";
+            const setMode = (next) => {
+                mode = next;
+                modal.querySelectorAll(".sg-auth-tab").forEach((btn) => {
+                    const active = btn.getAttribute("data-mode") === mode;
+                    btn.style.background = active ? "#0ea5e9" : "transparent";
+                    btn.style.color = active ? "#fff" : "#94a3b8";
+                });
+                document.getElementById("sgAuthTitle").textContent = mode === "signup" ? "Create Account" : "Sign in to SquadGamingTZ";
+                document.getElementById("sgAuthSubmit").textContent = mode === "signup" ? "Create Account" : "Sign in";
+            };
+            modal.querySelectorAll(".sg-auth-tab").forEach((b) => b.addEventListener("click", () => setMode(b.getAttribute("data-mode"))));
+            document.getElementById("sgAuthClose")?.addEventListener("click", () => { modal.classList.remove("active"); pendingAuthCb = null; });
+            modal.addEventListener("click", (e) => { if (e.target === modal) { modal.classList.remove("active"); pendingAuthCb = null; } });
+            document.getElementById("sgAuthForm")?.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const username = document.getElementById("sgAuthUser")?.value.trim();
+                const password = document.getElementById("sgAuthPass")?.value || "";
+                if (!username || password.length < 4) return;
+                const users = getLocal(USERS_KEY, {});
+                const key = username.toLowerCase();
+                if (mode === "signup") {
+                    if (users[key]) { showToast("Username already exists."); return; }
+                    users[key] = { username, password };
+                    setLocal(USERS_KEY, users);
+                } else {
+                    if (!users[key]) { users[key] = { username, password }; setLocal(USERS_KEY, users); }
+                    else if (users[key].password !== password) { showToast("Incorrect password."); return; }
+                }
+                const session = { username: users[key].username };
+                setLocal(SESSION_KEY, session);
+                modal.classList.remove("active");
+                renderAuthSlot();
+                prefillAuthor();
+                showToast(`Signed in as ${session.username}`);
+                if (typeof pendingAuthCb === "function") { const cb = pendingAuthCb; pendingAuthCb = null; cb(session); }
+            });
+            modal._setMode = setMode;
         }
 
-        const shots = Array.isArray(game.screenshots)
-          ? game.screenshots.map((s) => (s || "").trim()).filter(Boolean).slice(0, 3)
-          : [];
+        function openAuthModal(notice = "", cb = null, startMode = "signin") {
+            ensureAuthModal();
+            const modal = document.getElementById("sgAuthModal");
+            const n = document.getElementById("sgAuthNotice");
+            pendingAuthCb = cb;
+            if (modal._setMode) modal._setMode(startMode);
+            if (n) { n.textContent = notice; n.style.display = notice ? "block" : "none"; }
+            modal.classList.add("active");
+        }
 
-        const genres = String(game.category || "")
-          .split(",")
-          .map((c) => c.trim())
-          .filter(Boolean);
+        function renderAuthSlot() {
+            const slot = document.getElementById("sgAuthSlot");
+            if (!slot) return;
+            const user = getCurrentUser();
+            if (user) {
+                slot.innerHTML = `<span style="display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:rgba(14,165,233,0.16); border:1px solid rgba(56,189,248,0.35); font-size:0.78rem; font-weight:700;"><span style="color:#38bdf8;">● ${escapeHtml(user.username)}</span><button type="button" onclick="localStorage.removeItem('sg_current_user'); renderAuthSlot();" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:0.75rem; padding:0;">Sign out</button></span>`;
+            } else {
+                slot.innerHTML = `<button type="button" class="btn-details" style="padding:8px 12px; font-size:0.78rem;" onclick="openAuthModal('','','signin')">Sign in</button><button type="button" class="btn-action" style="padding:8px 12px; font-size:0.78rem;" onclick="openAuthModal('','','signup')">Sign up</button>`;
+            }
+        }
 
-        const req = game.requirements || {};
-        const direct = Array.isArray(game.downloads?.direct) ? game.downloads.direct[0] : null;
-        const torrent = game.downloads?.torrent || {};
-        const parts = Array.isArray(game.downloads?.parts) ? game.downloads.parts : [];
-        const notes = Array.isArray(game.installNotes) ? game.installNotes : [];
+        function prefillAuthor() {
+            const user = getCurrentUser();
+            const inp = document.getElementById("commentAuthorInput");
+            if (user && inp && !inp.value) inp.value = user.username;
+        }
 
-        const torrentHref = torrent.fileDataUrl || torrent.filePath || torrent.torrentFile || "";
-        const torrentText = torrent.fileName || "Download .Torrent";
+        function getGameSize(game) {
+            if (game.size) return game.size;
+            if (game.gameSize) return game.gameSize;
+            const match = `${game.description || ""} ${game.requirements || ""}`.match(/(\d+(\.\d+)?\s*(GB|MB))/i);
+            return match ? match[0] : "See specs";
+        }
 
-        const related = games
-          .filter((g) => String(g.id) !== String(game.id))
-          .slice(0, 6);
+        document.addEventListener("DOMContentLoaded", async () => {
+            renderAuthSlot();
+            prefillAuthor();
+            const urlParams = new URLSearchParams(window.location.search);
+            const gameId = urlParams.get("id");
 
-        root.innerHTML = `
-          <section class="hero-panel">
-            <div class="hero-banner-bg" style="background-image:url('${escapeHtml(bgUrl)}')"></div>
-            <div class="hero-content">
-              <div class="poster-col">
-                <img class="hero-poster" src="${escapeHtml(poster)}" alt="${escapeHtml(game.title)}" onerror="this.src='${FALLBACK_IMG}'" />
-                <div class="side-meta-box">
-                  <div class="side-meta-row"><span>Platform</span><strong>${escapeHtml(game.platform || "PC")}</strong></div>
-                  <div class="side-meta-row"><span>Size</span><strong>${escapeHtml(game.size || "N/A")}</strong></div>
-                  <div class="side-meta-row"><span>Price</span><strong>${escapeHtml(game.price || "Free")}</strong></div>
+            if (!gameId) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            try {
+                const response = await fetch("./games.json");
+                const data = await response.json();
+                allGamesCatalog = Array.isArray(data) ? data : (data.games || data.data || []);
+                currentGameData = allGamesCatalog.find((g) => String(g.id || g.title) === decodeURIComponent(gameId));
+
+                if (currentGameData) {
+                    renderGameDetails(currentGameData);
+                    renderRecommendedGames(currentGameData, allGamesCatalog);
+                    loadSavedComments(String(currentGameData.id || currentGameData.title));
+                } else {
+                    document.getElementById("gameHeroContainer").innerHTML = `<p style="text-align:center; color:#ef4444;">Game not found.</p>`;
+                }
+            } catch (err) {
+                console.error("Error loading game details:", err);
+            }
+        });
+
+        function renderGameDetails(game) {
+            const container = document.getElementById("gameHeroContainer");
+            const gameKey = String(game.id || game.title);
+            const encodedId = encodeURIComponent(gameKey);
+            document.getElementById("gameBreadcrumbTitle").textContent = game.title || "Game Details";
+            document.title = `${game.title || "Game Details"} — SquadGamingTZ`;
+
+            const gameImg = game.image || "images/hardware-banner.svg";
+            const isPaid = game.price && game.price.toUpperCase() !== "FREE" && game.price.trim() !== "";
+
+            let actionBtnHTML = "";
+            if (game.externalPurchase && game.downloadUrl) {
+                actionBtnHTML = `<a href="${escapeHtml(game.downloadUrl)}" target="_blank" rel="noopener" class="portal-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> Official Store</a>`;
+            } else if (isPaid) {
+                actionBtnHTML = `
+                    <a href="${escapeHtml(game.downloadUrl || "#")}" target="_blank" rel="noopener" class="portal-btn"><i class="fa-solid fa-cart-shopping"></i> Pay &amp; Download (${escapeHtml(game.price)})</a>
+                    <a href="${escapeHtml(game.altDownloadUrl || "#")}" target="_blank" rel="noopener" class="portal-btn secondary"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i> Order via WhatsApp</a>
+                `;
+            } else {
+                actionBtnHTML = `<a href="download.html?id=${encodedId}" class="portal-btn"><i class="fa-solid fa-download"></i> Go to Download Page</a>`;
+            }
+
+            const genresList = game.category ? String(game.category).split(/[\/,|]+/) : ["Action", "PC Game"];
+            const genresHTML = genresList
+                .map((g) => `<a href="index.html?category=${encodeURIComponent(g.trim())}" class="genre-pill">${escapeHtml(g.trim())}</a>`)
+                .join("");
+
+            const favs = getLocal("sg_favorites", []);
+            const isFav = favs.includes(gameKey);
+            const likesMap = getLocal("sg_likes", {});
+            const vote = likesMap[gameKey] || 0;
+            const likesCount = 24 + (vote === 1 ? 1 : 0);
+            const dislikesCount = 1 + (vote === -1 ? 1 : 0);
+
+            container.innerHTML = `
+                <div class="game-poster-box" onclick="openSingleImage('${escapeHtml(gameImg)}')">
+                    <img src="${escapeHtml(gameImg)}" alt="${escapeHtml(game.title)}" onerror="this.src='images/hardware-banner.svg';">
                 </div>
-              </div>
+                <div class="game-info-content">
+                    <h1>${escapeHtml(game.title)}</h1>
 
-              <div>
-                <div class="game-title-row">
-                  <h1>${escapeHtml(game.title)}</h1>
-                  ${game.badge ? `<span class="status-chip">${escapeHtml(game.badge)}</span>` : ""}
+                    <div class="meta-badges-row">
+                        <span class="meta-badge highlight"><i class="fa-solid fa-desktop"></i> ${escapeHtml(game.platform || "PC")}</span>
+                        <span class="meta-badge"><i class="fa-solid fa-hard-drive"></i> Size: ${escapeHtml(getGameSize(game))}</span>
+                        <span class="meta-badge"><i class="fa-solid fa-layer-group"></i> ${escapeHtml(game.category || "Game")}</span>
+                        <span class="meta-badge"><i class="fa-solid fa-tag"></i> ${escapeHtml(game.price || "FREE")}</span>
+                    </div>
+
+                    <div class="social-action-bar">
+                        <button type="button" class="social-pill-btn ${isFav ? "fav-active" : ""}" onclick="toggleFavorite('${escapeHtml(gameKey)}')">
+                            <i class="fa-solid fa-heart"></i> ${isFav ? "Favorited" : "Favorite"}
+                        </button>
+                        <button type="button" class="social-pill-btn ${vote === 1 ? "like-active" : ""}" onclick="toggleVote('${escapeHtml(gameKey)}', 1)">
+                            <i class="fa-solid fa-thumbs-up"></i> ${likesCount}
+                        </button>
+                        <button type="button" class="social-pill-btn ${vote === -1 ? "dislike-active" : ""}" onclick="toggleVote('${escapeHtml(gameKey)}', -1)">
+                            <i class="fa-solid fa-thumbs-down"></i> ${dislikesCount}
+                        </button>
+                        <button type="button" class="social-pill-btn" onclick="triggerReport()">
+                            <i class="fa-solid fa-flag"></i> Report
+                        </button>
+                        <button type="button" class="social-pill-btn" onclick="shareGame()">
+                            <i class="fa-solid fa-share-nodes"></i> Share
+                        </button>
+                    </div>
+
+                    <div class="genres-pills-row">${genresHTML}</div>
+
+                    <p class="game-synopsis">${escapeHtml(game.description || "Tested and ready for SquadGamingTZ players.")}</p>
+
+                    <div class="action-buttons-row">
+                        ${actionBtnHTML}
+                        <a href="https://wa.me/255692752060?text=${encodeURIComponent("Hello SquadGamingTZ, I need help with " + game.title)}" target="_blank" rel="noopener" class="portal-btn secondary">
+                            <i class="fa-brands fa-whatsapp" style="color:#25d366;"></i> Support
+                        </a>
+                    </div>
                 </div>
+            `;
 
-                <div class="info-strip">
-                  ${game.version ? `<span>Version: <strong>${escapeHtml(game.version)}</strong></span>` : ""}
-                  ${game.developer ? `<span>Developer: <strong>${escapeHtml(game.developer)}</strong></span>` : ""}
-                  ${game.releaseDate ? `<span>Release: <strong>${escapeHtml(game.releaseDate)}</strong></span>` : ""}
-                  ${game.updatedAt ? `<span>Updated: <strong>${escapeHtml(game.updatedAt)}</strong></span>` : ""}
-                </div>
+            document.getElementById("infoGridSection").style.display = "grid";
+            if (game.requirements) {
+                const lines = String(game.requirements)
+                    .replace(/<br\s*\/?>/gi, "\n")
+                    .split(/\n|;/)
+                    .map((l) => l.trim())
+                    .filter(Boolean);
+                document.getElementById("systemRequirementsContent").innerHTML = lines
+                    .map((line) => {
+                        const labeled = line.match(/^([^:]{2,32}):\s*(.+)$/);
+                        const label = labeled ? labeled[1] : "Requirement";
+                        const value = labeled ? labeled[2] : line;
+                        return `<div class="spec-row"><span class="spec-label">${escapeHtml(label)}</span><span class="spec-value">${escapeHtml(value)}</span></div>`;
+                    })
+                    .join("");
+            }
 
-                <div class="genre-chips">
-                  ${genres
+            if (Array.isArray(game.screenshots) && game.screenshots.length > 0) {
+                lightboxList = game.screenshots;
+                document.getElementById("screenshotsGalleryBox").style.display = "block";
+                document.getElementById("screenshotsGridContainer").innerHTML = game.screenshots
                     .map(
-                      (g) =>
-                        `<a class="genre-chip" href="./index.html?genre=${encodeURIComponent(g)}">${escapeHtml(g)}</a>`
+                        (imgUrl, idx) => `
+                        <div class="screenshot-thumb" onclick="openLightbox(${idx})">
+                            <img src="${escapeHtml(imgUrl)}" alt="Game Screenshot ${idx + 1}" loading="lazy" onerror="this.style.display='none';">
+                        </div>`
                     )
-                    .join("")}
-                </div>
+                    .join("");
+            }
+        }
 
-                <p class="about-text" style="margin-bottom:14px;">${escapeHtml(game.description || "")}</p>
+        function toggleFavorite(gameKey) {
+            const favs = getLocal("sg_favorites", []);
+            const idx = favs.indexOf(gameKey);
+            if (idx >= 0) { favs.splice(idx, 1); showToast("Removed from Favorites"); }
+            else { favs.push(gameKey); showToast("Added to Favorites"); }
+            setLocal("sg_favorites", favs);
+            renderGameDetails(currentGameData);
+        }
 
-                <div class="dl-bar">
-                  ${
-                    direct && direct.url
-                      ? `<a class="btn-direct" href="${escapeHtml(direct.url)}" target="_blank" rel="noopener noreferrer">
-                          ⚡ ${escapeHtml(direct.host || "Direct Download")} ${direct.size ? `(${escapeHtml(direct.size)})` : ""}
-                        </a>`
-                      : ""
-                  }
-                  ${
-                    torrentHref
-                      ? `<a class="btn-torrent" href="${escapeHtml(torrentHref)}" download="${escapeHtml(torrent.fileName || "game.torrent")}">
-                          🧲 ${escapeHtml(torrentText)} ${torrent.seeders ? `• ${escapeHtml(torrent.seeders)}` : ""}
-                        </a>`
-                      : ""
-                  }
-                  ${parts
-                    .filter((p) => p.url)
-                    .map(
-                      (p) =>
-                        `<a class="btn-mirror" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-                          p.label || "Mirror"
-                        )}</a>`
-                    )
-                    .join("")}
-                </div>
-              </div>
-            </div>
-          </section>
+        function toggleVote(gameKey, dir) {
+            const map = getLocal("sg_likes", {});
+            map[gameKey] = map[gameKey] === dir ? 0 : dir;
+            setLocal("sg_likes", map);
+            renderGameDetails(currentGameData);
+        }
 
-          <section class="section-card">
-            <div class="section-heading"><span>About This Game</span></div>
-            <p class="about-text">${escapeHtml(game.description || "No description provided.")}</p>
-          </section>
+        function triggerReport() {
+            const user = getCurrentUser();
+            if (!user) {
+                openAuthModal("Please sign in to report an issue with this game.", openReportModal);
+                return;
+            }
+            openReportModal(user);
+        }
 
-          ${
-            shots.length
-              ? `<section class="section-card">
-                  <div class="section-heading"><span>Screenshots</span></div>
-                  <div class="shots-row">
-                    ${shots
-                      .map(
-                        (src, idx) =>
-                          `<img class="shot-thumb" src="${escapeHtml(src)}" alt="Screenshot ${idx + 1}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" onclick="openLightbox('${escapeHtml(src)}')" />`
-                      )
-                      .join("")}
-                  </div>
-                </section>`
-              : ""
-          }
+        function openReportModal(user) {
+            document.getElementById("reportUserNotice").textContent = `Submitting report for "${currentGameData.title}" as ${user.username}`;
+            document.getElementById("reportModal").classList.add("active");
+        }
 
-          <div class="two-col-panels">
-            <section class="section-card" style="margin-top:0;">
-              <div class="section-heading"><span>Installation Notes</span></div>
-              ${
-                notes.length
-                  ? `<ol class="install-steps">${notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}</ol>`
-                  : `<p class="about-text">Extract files and run the installer or game executable.</p>`
-              }
-            </section>
+        function closeReportModal() {
+            document.getElementById("reportModal").classList.remove("active");
+        }
 
-            <section class="section-card" style="margin-top:0;">
-              <div class="section-heading"><span>Game Information</span></div>
-              <div class="game-info-table">
-                <div class="game-info-line"><span>Title</span><strong>${escapeHtml(game.title || "—")}</strong></div>
-                <div class="game-info-line"><span>Version</span><strong>${escapeHtml(game.version || "—")}</strong></div>
-                <div class="game-info-line"><span>Developer</span><strong>${escapeHtml(game.developer || "—")}</strong></div>
-                <div class="game-info-line"><span>Platform</span><strong>${escapeHtml(game.platform || "—")}</strong></div>
-                <div class="game-info-line"><span>Release Date</span><strong>${escapeHtml(game.releaseDate || "—")}</strong></div>
-                <div class="game-info-line"><span>Size</span><strong>${escapeHtml(game.size || "—")}</strong></div>
-              </div>
-            </section>
-          </div>
+        document.getElementById("reportForm")?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const user = getCurrentUser();
+            if (!user) { closeReportModal(); openAuthModal("Please sign in first.", openReportModal); return; }
+            const key = "sg_reports_" + String(currentGameData.id || currentGameData.title);
+            const list = getLocal(key, []);
+            list.unshift({
+                user: user.username,
+                reason: document.getElementById("reportReason").value,
+                details: document.getElementById("reportDetails").value.trim()
+            });
+            setLocal(key, list);
+            document.getElementById("reportForm").reset();
+            closeReportModal();
+            showToast("Report submitted. Thank you!");
+        });
 
-          <section class="section-card">
-            <div class="section-heading"><span>System Specifications</span></div>
-            <div class="specs-grid">
-              <div class="spec-box"><small>Operating System</small>${escapeHtml(req.os || "Not specified")}</div>
-              <div class="spec-box"><small>Processor (CPU)</small>${escapeHtml(req.cpu || "Not specified")}</div>
-              <div class="spec-box"><small>Memory (RAM)</small>${escapeHtml(req.ram || "Not specified")}</div>
-              <div class="spec-box"><small>Graphics (GPU)</small>${escapeHtml(req.gpu || "Not specified")}</div>
-              <div class="spec-box" style="grid-column: 1 / -1;"><small>Storage Required</small>${escapeHtml(req.storage || game.size || "Not specified")}</div>
-            </div>
-          </section>
+        async function shareGame() {
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                showToast("Link copied to clipboard!");
+            } catch {
+                showToast("Copy the link from your browser address bar.");
+            }
+        }
 
-          ${
-            related.length
-              ? `<section class="section-card">
-                  <div class="section-heading"><span>More Games</span></div>
-                  <div class="similar-grid">
-                    ${related
-                      .map((item) => {
-                        const relPoster = (item.image && item.image.trim()) || FALLBACK_IMG;
+        function renderRecommendedGames(currentGame, allGames) {
+            const currentCat = (currentGame.category || "").split(/[\/,|]+/)[0].trim().toLowerCase();
+            const similar = allGames
+                .filter((g) => String(g.id) !== String(currentGame.id) && (g.category || "").toLowerCase().includes(currentCat))
+                .slice(0, 4);
+
+            if (similar.length > 0) {
+                document.getElementById("recommendedSection").style.display = "block";
+                document.getElementById("recommendedGrid").innerHTML = similar
+                    .map((game) => {
+                        const gid = encodeURIComponent(game.id || game.title);
                         return `
-                          <a class="similar-card" href="./details.html?id=${encodeURIComponent(item.id)}">
-                            <img src="${escapeHtml(relPoster)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
-                            <div class="similar-card-title">${escapeHtml(item.title)}</div>
-                          </a>
+                            <div class="game-card" onclick="window.location.href='details.html?id=${gid}'">
+                                <div class="game-img-wrapper" style="height:135px;">
+                                    <img src="${escapeHtml(game.image || "images/hardware-banner.svg")}" alt="${escapeHtml(game.title)}" class="game-img" onerror="this.src='images/hardware-banner.svg';">
+                                </div>
+                                <div class="game-details">
+                                    <h3 style="font-size:0.84rem;">${escapeHtml(game.title)}</h3>
+                                    <span class="price">${escapeHtml(game.price || "FREE")}</span>
+                                </div>
+                            </div>
                         `;
-                      })
-                      .join("")}
-                  </div>
-                </section>`
-              : ""
-          }
-        `;
-      } catch (err) {
-        root.innerHTML = `<p style="padding:40px 0; color:#fca5a5;">Failed to load game details: ${escapeHtml(err.message)}</p>`;
-      }
-    }
+                    })
+                    .join("");
+            }
+        }
 
-    renderDetailsPage();
-  </script>
+        function loadSavedComments(gameId) {
+            const container = document.getElementById("commentsListContainer");
+            const countEl = document.getElementById("commentsCountLabel");
+            const saved = getLocal("comments_" + gameId, []);
+            if (countEl) countEl.textContent = String(saved.length);
+
+            if (saved.length === 0) {
+                container.innerHTML = `<p style="color:#94a3b8; font-size:0.85rem;">No comments yet. Be the first to review!</p>`;
+                return;
+            }
+            container.innerHTML = saved
+                .map((c) => {
+                    const stars = "★".repeat(Math.max(1, Math.min(5, Number(c.rating) || 5)));
+                    return `
+                        <div class="comment-item">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div class="comment-author"><i class="fa-solid fa-user-circle"></i> ${escapeHtml(c.author)}</div>
+                                <span style="color:#f59e0b; font-size:0.8rem;">${stars}</span>
+                            </div>
+                            <div class="comment-text">${escapeHtml(c.text)}</div>
+                        </div>
+                    `;
+                })
+                .join("");
+        }
+
+        function postComment() {
+            const authorInput = document.getElementById("commentAuthorInput");
+            const ratingSelect = document.getElementById("commentRatingSelect");
+            const textInput = document.getElementById("commentTextInput");
+            const gameId = String(currentGameData?.id || currentGameData?.title || new URLSearchParams(window.location.search).get("id"));
+            const user = getCurrentUser();
+            const author = authorInput.value.trim() || (user ? user.username : "Guest Player");
+            const rating = Number(ratingSelect?.value || 5);
+            const text = textInput.value.trim();
+
+            if (!text) { showToast("Please write a comment first."); return; }
+            const key = "comments_" + gameId;
+            const saved = getLocal(key, []);
+            saved.unshift({ author, rating, text });
+            setLocal(key, saved);
+            textInput.value = "";
+            loadSavedComments(gameId);
+            showToast("Comment posted!");
+        }
+
+        function openSingleImage(src) {
+            lightboxList = [src];
+            openLightbox(0);
+        }
+
+        function openLightbox(idx) {
+            lightboxIdx = idx;
+            const modal = document.getElementById("fullscreen-overlay");
+            const img = document.getElementById("fullscreen-img");
+            const ctrls = document.getElementById("lightboxControls");
+            const counter = document.getElementById("lightboxCounter");
+            if (img) img.src = lightboxList[lightboxIdx] || "";
+            if (ctrls) ctrls.style.display = lightboxList.length > 1 ? "flex" : "none";
+            if (counter) counter.textContent = `${lightboxIdx + 1} / ${lightboxList.length}`;
+            if (modal) modal.classList.add("active");
+        }
+
+        function stepLightbox(delta) {
+            if (!lightboxList.length) return;
+            lightboxIdx = (lightboxIdx + delta + lightboxList.length) % lightboxList.length;
+            openLightbox(lightboxIdx);
+        }
+
+        function closeFullScreen() {
+            document.getElementById("fullscreen-overlay")?.classList.remove("active");
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") { closeFullScreen(); closeReportModal(); }
+            if (document.getElementById("fullscreen-overlay")?.classList.contains("active")) {
+                if (e.key === "ArrowRight") stepLightbox(1);
+                if (e.key === "ArrowLeft") stepLightbox(-1);
+            }
+        });
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+    </script>
 </body>
 </html>
