@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Center — SquadGamingTZ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- SquadGamingTZ Header -->
+    <header class="sg-header">
+        <div class="sg-header-inner">
+            <div class="sg-brand-group">
+                <details class="ank-menu">
+                    <summary aria-label="Open navigation"><i class="fa-solid fa-bars"></i></summary>
+                    <div class="ank-menu-panel">
+                        <a href="index.html">All Games</a>
+                        <a href="index.html?category=pc">PC Games</a>
+                        <a href="index.html?category=mobile">Mobile Games</a>
+                        <a href="index.html?filter=favorites">Favorites</a>
+                        <a href="download.html">Downloads</a>
+                    </div>
+                </details>
+
+                <a href="index.html" class="sg-brand-link" aria-label="SquadGamingTZ Home">
+                    <img src="images/squadgamingtz-logo.jpg" alt="SquadGamingTZ Logo" class="sg-logo-img">
+                    <span class="sg-brand-text">
+                        <span class="sg-brand-name">Squad<span class="brand-gaming">Gaming</span><span class="brand-tz">TZ</span></span>
+                        <span class="sg-brand-sub">PC &bull; PS5 &bull; Mobile</span>
+                    </span>
+                </a>
+            </div>
+
+            <nav class="sg-nav">
+                <a href="index.html" class="sg-nav-item">All Games</a>
+                <a href="index.html?category=pc" class="sg-nav-item">PC Games</a>
+                <a href="index.html?category=mobile" class="sg-nav-item">Mobile</a>
+                <a href="index.html?filter=favorites" class="sg-nav-item">Favorites</a>
+                <a href="download.html" class="sg-nav-item active">Downloads</a>
+            </nav>
+
+            <div class="sg-header-actions">
+                <a href="index.html" class="btn-details" style="padding:8px 13px; font-size:0.78rem;">
+                    <i class="fa-solid fa-house"></i> Back to Store
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-full-container">
+        <div class="download-page-wrapper" id="downloadWrapper">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--border-color); padding-bottom:16px; margin-bottom:20px;">
+                <h1 id="downloadGameTitle" style="margin:0; font-size:1.55rem; font-weight:900; display:flex; align-items:center; gap:10px;">
+                    <i class="fa-solid fa-cloud-arrow-down" style="color:#38bdf8;"></i> Download Center
+                </h1>
+                <a href="index.html" id="backToGameLink" class="btn-details" style="padding:8px 14px; font-size:0.8rem;">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <!-- Single-Game Info Banner -->
+            <div id="downloadGameMetaBanner" style="display:none; gap:18px; align-items:center; flex-wrap:wrap; background:rgba(7,13,24,0.72); padding:18px; border-radius:14px; margin-bottom:20px; border:1px solid var(--border-color);">
+                <img id="downloadGameThumb" src="" alt="Game Cover" style="width:88px; height:114px; object-fit:cover; border-radius:10px; border:1px solid var(--border-strong);" onerror="this.src='images/hardware-banner.svg';">
+                <div style="flex:1; min-width:200px;">
+                    <h2 id="bannerGameTitle" style="margin:0 0 8px; font-size:1.25rem; font-weight:800;">Loading...</h2>
+                    <div class="meta-badges-row" style="margin:0;">
+                        <span class="meta-badge highlight" id="bannerPlatform">PC</span>
+                        <span class="meta-badge"><i class="fa-solid fa-hard-drive"></i> Size: <strong id="bannerGameSize" style="color:#fff;">N/A</strong></span>
+                        <span class="meta-badge" style="color:#34d399; border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.12);">
+                            <i class="fa-solid fa-shield-halved"></i> Verified Download
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Tracker (shown for multi-part downloads) -->
+            <div id="downloadProgressBox" style="display:none; background:rgba(14,165,233,0.08); border:1px solid rgba(56,189,248,0.28); padding:14px 16px; border-radius:12px; margin-bottom:18px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span id="downloadProgressText" style="font-size:0.84rem; font-weight:700; color:#bae6fd;">0 of 0 parts downloaded</span>
+                    <button type="button" id="copyAllLinksBtn" class="btn-details" style="padding:6px 12px; font-size:0.75rem;">
+                        <i class="fa-regular fa-copy"></i> Copy All Links
+                    </button>
+                </div>
+                <div class="download-progress-track">
+                    <div class="download-progress-fill" id="downloadProgressFill"></div>
+                </div>
+            </div>
+
+            <!-- Notice Box -->
+            <div id="downloadNoticeBox" style="background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.28); color:#fcd34d; padding:13px 16px; border-radius:12px; font-size:0.84rem; font-weight:600; margin-bottom:20px; display:none; align-items:center; gap:12px;">
+                <i class="fa-solid fa-circle-info" style="font-size:1.15rem;"></i>
+                <span>Download all parts in order before extracting with WinRAR or 7-Zip. Check off each part below to save your progress.</span>
+            </div>
+
+            <!-- Hub Search (shown when no ?id= is provided) -->
+            <div id="hubSearchBar" style="display:none; margin-bottom:18px; gap:10px; flex-wrap:wrap;">
+                <div class="portal-search-wrapper" style="flex:1; min-width:220px; width:auto;">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="hubSearchInput" placeholder="Filter downloadable games..." aria-label="Filter downloadable games">
+                </div>
+                <select id="hubPlatformFilter" style="padding:8px 14px; border-radius:10px; border:1px solid var(--border-color); background:#070d18; color:#fff; font-weight:700; font-size:0.82rem;">
+                    <option value="all">All Platforms</option>
+                    <option value="pc">PC</option>
+                    <option value="android">Android / Mobile</option>
+                    <option value="playstation">PlayStation</option>
+                </select>
+            </div>
+
+            <!-- Dynamic Download Links / Hub Container -->
+            <div id="pagePartsListContainer" class="parts-grid-list"></div>
+
+            <!-- Footer Support Bar -->
+            <div style="margin-top:28px; padding-top:20px; border-top:1px solid var(--border-color); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+                <span style="color:var(--text-muted); font-size:0.84rem;">Found a broken link or need extraction help?</span>
+                <a href="https://wa.me/255692752060?text=Hello%20SquadGamingTZ%2C%20I%20need%20help%20with%20a%20download%20link." target="_blank" rel="noopener" class="part-link-btn emerald" style="padding:9px 16px; font-size:0.82rem;">
+                    <i class="fa-brands fa-whatsapp"></i> Report / Support via WhatsApp
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentPartsForCopy = [];
+        let allHubGames = [];
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function getGameSize(game) {
+            if (game.size) return game.size;
+            if (game.gameSize) return game.gameSize;
+            if (game.fileSize) return game.fileSize;
+            const match = `${game.description || ""} ${game.requirements || ""}`.match(/(\d+(\.\d+)?\s*(GB|MB))/i);
+            return match ? match[0] : "See details";
+        }
+
+        function showToast(msg) {
+            let el = document.getElementById("sgToast");
+            if (!el) {
+                el = document.createElement("div");
+                el.id = "sgToast";
+                el.className = "sg-toast";
+                document.body.appendChild(el);
+            }
+            el.textContent = msg;
+            el.classList.add("show");
+            clearTimeout(window.__sgToastTimer);
+            window.__sgToastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+        }
+
+        function updateProgressUI(gameKey, totalParts) {
+            if (!totalParts) return;
+            let done = 0;
+            for (let i = 0; i < totalParts; i++) {
+                if (localStorage.getItem(`part_check_${gameKey}_${i}`) === "true") done++;
+            }
+            const pct = Math.round((done / totalParts) * 100);
+            const textEl = document.getElementById("downloadProgressText");
+            const fillEl = document.getElementById("downloadProgressFill");
+            if (textEl) textEl.textContent = `${done} of ${totalParts} parts downloaded (${pct}%)`;
+            if (fillEl) fillEl.style.width = `${pct}%`;
+        }
+
+        function togglePartCheck(checkboxId, isChecked, gameKey, totalParts) {
+            if (isChecked) localStorage.setItem(checkboxId, "true");
+            else localStorage.removeItem(checkboxId);
+            updateProgressUI(gameKey, totalParts);
+        }
+
+        function renderHubGames() {
+            const q = (document.getElementById("hubSearchInput")?.value || "").trim().toLowerCase();
+            const plat = (document.getElementById("hubPlatformFilter")?.value || "all").toLowerCase();
+            const container = document.getElementById("pagePartsListContainer");
+            if (!container) return;
+
+            const filtered = allHubGames.filter((g) => {
+                const title = (g.title || "").toLowerCase();
+                const platform = (g.platform || "").toLowerCase();
+                const matchQ = !q || title.includes(q);
+                const matchP = plat === "all" || platform.includes(plat);
+                return matchQ && matchP;
+            });
+
+            if (!filtered.length) {
+                container.innerHTML = `<p style="color:#94a3b8; text-align:center; padding:24px;">No matching games found.</p>`;
+                return;
+            }
+
+            container.innerHTML = filtered
+                .map((g) => {
+                    const gid = encodeURIComponent(g.id || g.title);
+                    const parts = g.parts || g.downloadParts || [];
+                    const countLabel = parts.length > 0 ? `${parts.length} Parts` : (g.price && g.price.toUpperCase() !== "FREE" ? g.price : "Direct Link");
+                    return `
+                        <div class="part-row-card">
+                            <div style="display:flex; align-items:center; gap:14px; min-width:220px; flex:1;">
+                                <img src="${escapeHtml(g.image || "images/hardware-banner.svg")}" alt="${escapeHtml(g.title)}" style="width:54px; height:68px; object-fit:cover; border-radius:8px;" onerror="this.src='images/hardware-banner.svg';">
+                                <div>
+                                    <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">${escapeHtml(g.title)}</div>
+                                    <div style="font-size:0.78rem; color:#94a3b8;">${escapeHtml(g.platform || "PC")} &bull; ${escapeHtml(getGameSize(g))} &bull; <strong style="color:#38bdf8;">${escapeHtml(countLabel)}</strong></div>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <a href="details.html?id=${gid}" class="btn-details" style="padding:9px 14px; font-size:0.8rem;">Details</a>
+                                <a href="download.html?id=${gid}" class="part-link-btn" style="padding:9px 15px; font-size:0.8rem;">
+                                    <i class="fa-solid fa-download"></i> Open Links
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                })
+                .join("");
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const gameId = urlParams.get("id");
+
+            try {
+                const response = await fetch("games.json");
+                const rawData = await response.json();
+                const gamesArray = Array.isArray(rawData)
+                    ? rawData
+                    : (rawData.games || rawData.data || Object.values(rawData).find(Array.isArray) || []);
+
+                if (!gameId) {
+                    // Global Download Hub Mode
+                    allHubGames = gamesArray;
+                    document.title = "Download Hub — SquadGamingTZ";
+                    document.getElementById("downloadGameTitle").innerHTML = `<i class="fa-solid fa-cloud-arrow-down" style="color:#38bdf8;"></i> All Game Downloads (${gamesArray.length})`;
+                    document.getElementById("hubSearchBar").style.display = "flex";
+                    document.getElementById("hubSearchInput")?.addEventListener("input", renderHubGames);
+                    document.getElementById("hubPlatformFilter")?.addEventListener("change", renderHubGames);
+                    renderHubGames();
+                    return;
+                }
+
+                const targetGame = gamesArray.find((g) => String(g.id || g.title) === decodeURIComponent(gameId));
+                if (!targetGame) {
+                    document.getElementById("downloadGameTitle").textContent = "Game Not Found";
+                    document.getElementById("pagePartsListContainer").innerHTML = `<p style="color:#94a3b8;">This game could not be found. <a href="index.html" style="color:#38bdf8;">Return to Store</a></p>`;
+                    return;
+                }
+
+                const gameKey = String(targetGame.id || targetGame.title);
+                document.title = `Download ${targetGame.title} — SquadGamingTZ`;
+                document.getElementById("downloadGameTitle").innerHTML = `<i class="fa-solid fa-cloud-arrow-down" style="color:#38bdf8;"></i> Download: ${escapeHtml(targetGame.title)}`;
+                document.getElementById("downloadGameThumb").src = targetGame.image || "images/hardware-banner.svg";
+                document.getElementById("bannerGameTitle").textContent = targetGame.title;
+                document.getElementById("bannerPlatform").textContent = targetGame.platform || "PC";
+                document.getElementById("bannerGameSize").textContent = getGameSize(targetGame);
+                document.getElementById("downloadGameMetaBanner").style.display = "flex";
+
+                const backLink = document.getElementById("backToGameLink");
+                backLink.href = `details.html?id=${encodeURIComponent(gameKey)}`;
+                backLink.innerHTML = `<i class="fa-solid fa-arrow-left"></i> Game Details`;
+
+                let partsArray = targetGame.parts || targetGame.downloadParts || [];
+                if (typeof partsArray === "string") {
+                    try { partsArray = JSON.parse(partsArray); } catch { partsArray = []; }
+                }
+
+                const container = document.getElementById("pagePartsListContainer");
+
+                if (partsArray.length > 0) {
+                    document.getElementById("downloadProgressBox").style.display = "block";
+                    document.getElementById("downloadNoticeBox").style.display = "flex";
+
+                    currentPartsForCopy = partsArray.map((p) => (typeof p === "object" && p !== null ? (p.url || p.link || "") : p)).filter(Boolean);
+
+                    container.innerHTML = partsArray
+                        .map((part, idx) => {
+                            const partUrl = typeof part === "object" && part !== null ? (part.url || part.link || "#") : part;
+                            const partName = typeof part === "object" && part !== null ? (part.name || `Part ${idx + 1}`) : `Part ${idx + 1}`;
+                            const checkboxId = `part_check_${gameKey}_${idx}`;
+                            const isChecked = localStorage.getItem(checkboxId) === "true";
+
+                            return `
+                                <div class="part-row-card">
+                                    <div>
+                                        <div style="font-weight:800; font-size:0.98rem; margin-bottom:3px;">${escapeHtml(partName)}</div>
+                                        <div style="font-size:0.78rem; color:#94a3b8;">Archive part ${idx + 1} of ${partsArray.length}</div>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                        <label class="part-checkbox-label">
+                                            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="togglePartCheck('${escapeHtml(checkboxId)}', this.checked, '${escapeHtml(gameKey)}', ${partsArray.length})" style="accent-color:#10b981; width:16px; height:16px; cursor:pointer;">
+                                            Downloaded
+                                        </label>
+                                        <a href="${escapeHtml(partUrl)}" target="_blank" rel="noopener" class="part-link-btn">
+                                            <i class="fa-solid fa-download"></i> Download ${escapeHtml(partName)}
+                                        </a>
+                                    </div>
+                                </div>
+                            `;
+                        })
+                        .join("");
+
+                    updateProgressUI(gameKey, partsArray.length);
+                } else {
+                    // Single-link or paid mirror support
+                    const links = [];
+                    if (targetGame.downloadUrl) {
+                        const isPaid = targetGame.price && targetGame.price.toUpperCase() !== "FREE";
+                        links.push({
+                            label: targetGame.externalPurchase ? "Official Store Link" : (isPaid ? `Buy / Download (${targetGame.price})` : "Direct Download"),
+                            sub: targetGame.externalPurchase ? "External store page" : `Full Package (${getGameSize(targetGame)})`,
+                            url: targetGame.downloadUrl,
+                            emerald: false
+                        });
+                    }
+                    if (targetGame.altDownloadUrl) {
+                        links.push({
+                            label: "Alternative Mirror / WhatsApp Order",
+                            sub: "Fast backup option",
+                            url: targetGame.altDownloadUrl,
+                            emerald: true
+                        });
+                    }
+
+                    if (!links.length) {
+                        container.innerHTML = `<p style="color:#94a3b8; text-align:center; padding:24px;">No download links found for this game yet.</p>`;
+                        return;
+                    }
+
+                    container.innerHTML = links
+                        .map(
+                            (item) => `
+                            <div class="part-row-card">
+                                <div>
+                                    <div style="font-weight:800; font-size:0.98rem; margin-bottom:3px;">${escapeHtml(item.label)}</div>
+                                    <div style="font-size:0.78rem; color:#94a3b8;">${escapeHtml(item.sub)}</div>
+                                </div>
+                                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" class="part-link-btn ${item.emerald ? "emerald" : ""}">
+                                    <i class="fa-solid fa-download"></i> ${escapeHtml(item.label)}
+                                </a>
+                            </div>
+                        `
+                        )
+                        .join("");
+                }
+            } catch (err) {
+                console.error("Error loading download page:", err);
+                document.getElementById("downloadGameTitle").textContent = "Error Loading Links";
+            }
+        });
+
+        document.getElementById("copyAllLinksBtn")?.addEventListener("click", async () => {
+            if (!currentPartsForCopy.length) return;
+            try {
+                await navigator.clipboard.writeText(currentPartsForCopy.join("\n"));
+                showToast("All part links copied!");
+            } catch {
+                showToast("Clipboard blocked in this browser.");
+            }
+        });
+    </script>
+</body>
+</html>
