@@ -355,7 +355,7 @@ function updateHeroSlider(index) {
             imgEl.onerror = null;
             imgEl.src = "images/hardware-banner.svg";
         };
-        imgEl.src = game.heroImage || game.image || "images/hardware-banner.svg";
+        imgEl.src = String(game.id) === "60" ? "images/cover-60-grand-theft-auto-vi.png" : (game.heroImage || game.image || "images/hardware-banner.svg");
         imgEl.alt = `${game.title || "Featured game"} artwork`;
     }
     if (titleEl) titleEl.textContent = game.title || "Featured game";
