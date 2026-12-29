@@ -274,7 +274,7 @@ function initStore(games) {
         if (hardwareBanner) hardwareBanner.style.display = "none";
         if (trustBar) trustBar.style.display = "none";
     } else {
-        const featuredTargetIds = ["61","60", "59", "54", "8", "56", "12", "46", "26"];
+        const featuredTargetIds = ["1","61", "60", "54", "59", "56", "12", "46", "26"];
         let featuredGames = [];
         featuredTargetIds.forEach((targetId) => {
             const found = games.find((g) => String(g.id) === String(targetId));
@@ -395,7 +395,7 @@ function renderPopularPostsTextSidebar(games) {
     const container = document.getElementById("popularPostsTextList");
     if (!container) return;
 
-    const popularCustomIds = ["59", "12", "2", "46", "8", "1", "27", "51", "19", "39"];
+    const popularCustomIds = ["1", "61", "2", "46", "8", "12", "27", "51", "19", "39"];
     let popularSubset = [];
     popularCustomIds.forEach((id) => {
         const found = games.find((g) => String(g.id) === String(id));
