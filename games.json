@@ -2688,5 +2688,23 @@
         "externalPurchase":  true,
         "heroFallbackImage":  "images/gta6.jpg",
         "heroImage":  "images/shot-8-1.jpg"
-    }
+    },
+    {
+  "id": "61",
+  "title": "GTA V Mobile Version",
+  "platform": "Android",
+  "category": "Action, Adventure, Story",
+  "description": "Experience the sprawling open world of Los Santos right on your Android device. Dive into the gripping stories of three iconic criminals as you pull off heists, explore a massive city, and cause chaos in this definitive action-adventure experience.",
+  "requirements": "O: Android 10<br>RAM: 8 GB<br>Storage: 15 GB<br>Recommended Processor: Octa-core (Snapdragon 8 Series / MediaTek Dimensity)",
+  "price": "FREE",
+  "image": "images/gta5mobile.jpg",
+  "size": "13.10 GB",
+  "heroImage": "images/gta5mobile.jpg",
+  "screenshots": [
+    "images/gta5mobile4.jpg",
+    "images/gta5mobile3.jpg",
+    "images/gta5mobile2.jpg"
+  ],
+  "downloadUrl": "https://github.com/WALID1618Y/GTA-V-android-PORT/releases/download/Grand-V/GTA_V_v4.4.5-Release.apk"
+}
 ]
