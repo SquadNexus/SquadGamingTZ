@@ -2686,8 +2686,8 @@
                         ],
         "downloadUrl":  "https://store.rockstargames.com/game/buy-gta-vi?drm=Rockstar",
         "externalPurchase":  true,
-        "heroFallbackImage":  "images/gta6.jpg",
-        "heroImage":  "images/shot-8-1.jpg"
+        "heroFallbackImage":  "images/cover-60-grand-theft-auto-vi.png",
+        "heroImage":  "images/cover-60-grand-theft-auto-vi.png"
     },
     {
   "id": "61",
