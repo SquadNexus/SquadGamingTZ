@@ -2678,7 +2678,7 @@
         "requirements":  "Available for PlayStation 5 and Xbox Series X|S. Check the official store for availability.",
         "price":  "Official Store",
         "size":  "Console download",
-        "image":  "images/cover-60-grand-theft-auto-vi.png",
+        "image":  "images/cover-60-grand-theft-auto-vi.jepg",
         "screenshots":  [
                             "images/shot-8-1.jpg",
                             "images/shot-8-2.jpg",
@@ -2686,8 +2686,8 @@
                         ],
         "downloadUrl":  "https://store.rockstargames.com/game/buy-gta-vi?drm=Rockstar",
         "externalPurchase":  true,
-        "heroFallbackImage":  "images/cover-60-grand-theft-auto-vi.png",
-        "heroImage":  "images/cover-60-grand-theft-auto-vi.png"
+        "heroFallbackImage":  "images/cover-60-grand-theft-auto-vi.jepg",
+        "heroImage":  "images/cover-60-grand-theft-auto-vi.jepg"
     },
     {
   "id": "61",
