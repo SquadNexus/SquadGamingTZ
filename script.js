@@ -290,7 +290,7 @@ function initStore(games) {
         if (hardwareBanner) hardwareBanner.style.display = "none";
         if (trustBar) trustBar.style.display = "none";
     } else {
-        const featuredTargetIds = ["60", "59", "54", "8", "56", "12", "46", "26"];
+        const featuredTargetIds = ["61","60", "59", "54", "8", "56", "12", "46", "26"];
         let featuredGames = [];
         featuredTargetIds.forEach((targetId) => {
             const found = games.find((g) => String(g.id) === String(targetId));
