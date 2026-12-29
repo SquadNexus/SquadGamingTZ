@@ -200,7 +200,7 @@
         "description":  "Grand Theft Auto V Legacy combines cinematic storytelling with classic GTA sandbox gameplay in Los Santos.",
         "requirements":  "OS: Windows 10 (64‑bit)\u003cbr\u003eProcessor: Intel Core 2 Quad CPU Q6600 @ 2.40GHz (4 CPUs) / AMD Phenom 9850 Quad-Core (4 CPUs) @ 2.5GHz\u003cbr\u003eRAM: 4 GB\u003cbr\u003eHard Disk: 125 GB available space\u003cbr\u003eGraphics Card: NVIDIA 9800 GT 1GB / AMD HD 4870 1GB (DX 10, 10.1, 11)\u003cbr\u003eSound Card: 100% DirectX 10 compatible\u003cbr\u003eDirectX: Version 11",
         "price":  "FREE",
-        "image":  "images/hd-cover-8.jpg",
+        "image":  "images/cover-8-grand-theft-auto-v-legacy.jpg",
         "screenshots":  [
                             "images/shot-8-1.jpg",
                             "images/shot-8-2.jpg",
@@ -252,7 +252,7 @@
                                   "url":  "https://www.mediafire.com/file_premium/c70nbnfe4dodbvz/Grand_Theft_Auto_V_Legacy_-_%2528Www.ApunKaGames.Net%2529.part11.rar/file"
                               }
                           ],
-        "heroImage":  "images/hd-cover-8.jpg.jpg"
+        "heroImage":  "images/cover-8-grand-theft-auto-v-legacy.jpg"
     },
     {
         "id":  "9",
