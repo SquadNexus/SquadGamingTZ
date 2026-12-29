@@ -5,7 +5,7 @@
         "platform":  "PC",
         "category":  "Simulation / PC",
         "description":  "Full Euro Truck Simulator 2 PC game bundled with 50 custom TZ mods.",
-        "requirements":  "OS: Windows 10/11 (64-bit)\u003cbr\u003eRAM: 8 GB\u003cbr\u003eStorage: 25 GB\u003cbr\u003eGPU: Intel HD 620 / NVIDIA GTX 660",
+        "requirements":  "OS: Windows 10/11 (64-bit)\u003cbr\u003eRAM: 23 GB\u003cbr\u003eStorage: 25 GB\u003cbr\u003eGPU: Intel HD 620 / NVIDIA GTX 660",
         "price":  "TZS 20,000",
         "image":  "images/hd-cover-1.jpg",
         "screenshots":  [
@@ -41,7 +41,7 @@
         "platform":  "PC",
         "category":  "Open World / Simulation",
         "description":  "It includes 103 DLCs + Multiplayer Game",
-        "requirements":  "OS: Windows 10 (64‑bit)\u003cbr\u003eProcessor: Intel Core i5-6400 or AMD Ryzen 3 1200 or similar\u003cbr\u003eRAM: 8 GB\u003cbr\u003eHard Disk: 25 GB available space (Euro Truck Simulator 2 base game)\u003cbr\u003eGraphics Card: NVIDIA GeForce GTX 660 or AMD Radeon RX 460 or Intel HD 630 (2GB VRAM)\u003cbr\u003eDirectX: Version 11",
+        "requirements":  "OS: Windows 10 (64‑bit)\u003cbr\u003eProcessor: Intel Core i5-6400 or AMD Ryzen 3 1200 or similar\u003cbr\u003eRAM: 16 GB\u003cbr\u003eHard Disk: 25 GB available space (Euro Truck Simulator 2 base game)\u003cbr\u003eGraphics Card: NVIDIA GeForce GTX 660 or AMD Radeon RX 460 or Intel HD 630 (2GB VRAM)\u003cbr\u003eDirectX: Version 11",
         "price":  "FREE",
         "image":  "images/hd-cover-3.jpg",
         "screenshots":  [
@@ -2697,7 +2697,7 @@
   "description": "Experience the sprawling open world of Los Santos right on your Android device. Dive into the gripping stories of three iconic criminals as you pull off heists, explore a massive city, and cause chaos in this definitive action-adventure experience.",
   "requirements": "O: Android 10<br>RAM: 8 GB<br>Storage: 15 GB<br>Recommended Processor: Octa-core (Snapdragon 8 Series / MediaTek Dimensity)",
   "price": "FREE",
-  "image": "images/gta5mobile.jpg",
+  "image": "images/gta5mobile.jpeg",
   "size": "13.10 GB",
   "heroImage": "images/gta5mobile.jpeg",
   "screenshots": [
