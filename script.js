@@ -169,24 +169,8 @@ let catalogVisibleLimit = 18;
 
     function renderAuthSlot() {
         const slot = document.getElementById("sgAuthSlot");
-        if (!slot) return;
-        const user = getCurrentUser();
-        if (user) {
-            slot.innerHTML = `
-                <span style="display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:rgba(14,165,233,0.16); border:1px solid rgba(56,189,248,0.35); font-size:0.78rem; font-weight:700;">
-                    <span style="color:#38bdf8;">● ${escapeHtml(user.username)}</span>
-                    <button type="button" id="sgSignoutBtn" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:0.75rem; padding:0;">Sign out</button>
-                </span>
-            `;
-            document.getElementById("sgSignoutBtn")?.addEventListener("click", signOut);
-        } else {
-            slot.innerHTML = `
-                <button type="button" id="sgSigninBtn" class="btn-details" style="padding:8px 13px; font-size:0.78rem;">Sign in</button>
-                <button type="button" id="sgSignupBtn" class="btn-action" style="padding:8px 13px; font-size:0.78rem;">Sign up</button>
-            `;
-            document.getElementById("sgSigninBtn")?.addEventListener("click", () => openAuthModal("", null, "signin"));
-            document.getElementById("sgSignupBtn")?.addEventListener("click", () => openAuthModal("", null, "signup"));
-        }
+       if (slot) slot.innerHTML = "";
+       
     }
 
     function updateFavBadge() {
