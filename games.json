@@ -5,7 +5,7 @@
         "platform":  "PC",
         "category":  "Simulation / PC",
         "description":  "Full Euro Truck Simulator 2 PC game bundled with 50 custom TZ mods.",
-        "requirements":  "OS: Windows 10/11 (64-bit)\u003cbr\u003eRAM: 23 GB\u003cbr\u003eStorage: 25 GB\u003cbr\u003eGPU: Intel HD 620 / NVIDIA GTX 660",
+        "requirements":  "OS: Windows 10/11 (64-bit)\u003cbr\u003eRAM: 8 GB\u003cbr\u003eStorage: 25 GB\u003cbr\u003eGPU: Intel HD 620 / NVIDIA GTX 660",
         "price":  "TZS 20,000",
         "image":  "images/ets2tz.jpeg",
         "screenshots":  [
